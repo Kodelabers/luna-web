@@ -101,5 +101,22 @@ export function nameOf(index: number): string {
 	return NAMES[index] ?? `L${index + 1}`;
 }
 
+/** 1 Aug 2026 is a Saturday, so day index `day` (0-based) is a weekend day when day % 7 is 0 or 1. */
+export const isWeekend = (day: number): boolean => day % 7 === 0 || day % 7 === 1;
+
+/**
+ * Initial cell state: constraints only. Precedence: GO > "/" > ZD > weekend > empty.
+ * The hero grid is rendered on the server with this and repainted by the client script
+ * with the very same function, so the two can never disagree.
+ */
+export function baseCell(doctor: number, day: number): { cls: string; text: string } {
+	const d = day + 1;
+	const doc = ROTA.docs[doctor];
+	if (doc.GO.includes(d)) return { cls: "go", text: "GO" };
+	if (doc.X.includes(d)) return { cls: "x", text: "/" };
+	if (doc.ZD.includes(d)) return { cls: "zd", text: "ZD" };
+	return { cls: isWeekend(day) ? "we" : "", text: "" };
+}
+
 /** Upper bound of the hour axis used by both the hero bars and the fairness chart. */
 export const MAX_HOURS = 100;

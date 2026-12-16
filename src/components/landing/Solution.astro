@@ -12,6 +12,8 @@ const s = t.solution;
 
 // Dot colours match the leave / training / unavailability / wish colours of the app.
 const DOT_COLORS = ["#4AA878", "#3D6FD9", "#C64F7C", "#F0B429"];
+// Status tone per request (approved / entered) — presentation, identical in every language.
+const REQUEST_TONES = ["approved", "approved", "entered", "entered"] as const;
 ---
 
 <section class="sec bg-base" id="rjesenje">
@@ -31,7 +33,7 @@ const DOT_COLORS = ["#4AA878", "#3D6FD9", "#C64F7C", "#F0B429"];
 							<div class="req-row">
 								<i class="req-dot" style={`background:${DOT_COLORS[i]}`} />
 								<span class="req-label">{item.label}</span>
-								<span class:list={["req-status", item.tone]}>{item.status}</span>
+								<span class:list={["req-status", REQUEST_TONES[i]]}>{item.status}</span>
 							</div>
 						))
 					}

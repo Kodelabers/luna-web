@@ -31,23 +31,14 @@ describe("translations structural parity", () => {
 		expect(translations[locale].features.items).toHaveLength(6);
 	});
 
-	// The redesigned sections are laid out for a fixed number of entries (4-column
-	// legends, 12-rule lists, a 5-step method…). Parity alone would let all four
-	// locales drift together, so pin the counts the layout depends on.
+	// The redesigned sections are laid out for a fixed number of entries. Fixed-size lists
+	// that are typed as tuples (hero.trust, statement.notes, solution.requests/conditions,
+	// how.steps) fail at `tsc`; the arrays below are still plain `T[]`, so their counts are
+	// pinned here. Parity alone would let all four locales drift together.
 	it.each(locales)("%s has the item counts the redesigned layout expects", (locale) => {
 		const t = translations[locale];
-		expect(t.hero.trust).toHaveLength(4);
 		expect(t.problem.channels).toHaveLength(4);
 		expect(t.problem.rules).toHaveLength(12);
-		expect(t.statement.notes).toHaveLength(2);
-		expect(t.solution.requests.items).toHaveLength(4);
-		expect(t.solution.conditions.items).toHaveLength(4);
 		expect(t.roles.items).toHaveLength(3);
-		expect(t.how.steps).toHaveLength(5);
-	});
-
-	it.each(locales)("%s keeps the tone of every solution request as data", (locale) => {
-		const tones = translations[locale].solution.requests.items.map((item) => item.tone);
-		expect(tones).toEqual(["approved", "approved", "entered", "entered"]);
 	});
 });

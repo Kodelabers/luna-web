@@ -27,8 +27,8 @@ const t = useTranslations(locale);
 			<canvas id="space" width="1100" height="440" role="img" aria-label={t.how.spaceAria}
 			></canvas>
 			<div class="axes">
-				<span><i style="background:#8E94A3"></i>{t.how.axisValid}</span>
-				<span><i style="background:#E0A21B"></i>{t.how.axisFair}</span>
+				<span><i class="axis-valid"></i>{t.how.axisValid}</span>
+				<span><i class="axis-fair"></i>{t.how.axisFair}</span>
 				<span class="axis-note hide-sm">{t.how.axisNote}</span>
 			</div>
 		</div>
@@ -63,6 +63,9 @@ const t = useTranslations(locale);
 	const ctx = canvas?.getContext("2d");
 
 	if (canvas && ctx) {
+		// narrowed once: the closures below would lose the null check on the outer consts
+		const board = canvas;
+		const g = ctx;
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const numberLocale = counter?.dataset.locale ?? "hr";
 		const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -98,29 +101,29 @@ const t = useTranslations(locale);
 		}
 
 		function resize() {
-			const rect = canvas!.getBoundingClientRect();
+			const rect = board.getBoundingClientRect();
 			width = rect.width;
 			height = rect.height;
-			canvas!.width = width * dpr;
-			canvas!.height = height * dpr;
-			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+			board.width = width * dpr;
+			board.height = height * dpr;
+			g.setTransform(dpr, 0, 0, dpr, 0, 0);
 			build();
 		}
 
 		function drawAxes() {
-			ctx!.strokeStyle = `rgba(${INK},.07)`;
-			ctx!.lineWidth = 1;
-			ctx!.beginPath();
-			ctx!.moveTo(0, height * 0.52);
-			ctx!.lineTo(width, height * 0.52);
-			ctx!.moveTo(width * 0.5, 0);
-			ctx!.lineTo(width * 0.5, height);
-			ctx!.stroke();
+			g.strokeStyle = `rgba(${INK},.07)`;
+			g.lineWidth = 1;
+			g.beginPath();
+			g.moveTo(0, height * 0.52);
+			g.lineTo(width, height * 0.52);
+			g.moveTo(width * 0.5, 0);
+			g.lineTo(width * 0.5, height);
+			g.stroke();
 		}
 
 		/** LUNA marker: dashed ring, gold disc with an ink core, and a yellow label pill. */
 		function drawMarker(alpha: number, ring: number) {
-			const c = ctx!;
+			const c = g;
 			c.beginPath();
 			c.strokeStyle = `rgba(${INK},${alpha * 0.35})`;
 			c.setLineDash([3, 4]);
@@ -165,7 +168,7 @@ const t = useTranslations(locale);
 			const progress = Math.min(elapsed / DURATION, 1);
 			const eased = 1 - Math.pow(1 - progress, 3);
 
-			ctx!.clearRect(0, 0, width, height);
+			g.clearRect(0, 0, width, height);
 			drawAxes();
 
 			const shown = Math.floor(points.length * eased);
@@ -177,10 +180,10 @@ const t = useTranslations(locale);
 				const alpha = near ? 0.55 + settle * 0.45 : (0.5 - point.d * 0.26) * (1 - settle * 0.5);
 				if (alpha <= 0.01) continue;
 				const twinkle = Math.sin(timestamp / 900 + point.phase) * 0.1;
-				ctx!.beginPath();
-				ctx!.fillStyle = `rgba(${near ? GOLD_DOT : INK},${Math.max(0, alpha + twinkle).toFixed(3)})`;
-				ctx!.arc(point.x, point.y, point.r, 0, Math.PI * 2);
-				ctx!.fill();
+				g.beginPath();
+				g.fillStyle = `rgba(${near ? GOLD_DOT : INK},${Math.max(0, alpha + twinkle).toFixed(3)})`;
+				g.arc(point.x, point.y, point.r, 0, Math.PI * 2);
+				g.fill();
 			}
 
 			if (settle > 0) drawMarker(settle, 30 + Math.sin(timestamp / 620) * 4);
@@ -190,16 +193,16 @@ const t = useTranslations(locale);
 		}
 
 		function drawStatic() {
-			ctx!.clearRect(0, 0, width, height);
+			g.clearRect(0, 0, width, height);
 			drawAxes();
 			points.forEach((point) => {
 				const near = point.d < 0.13;
-				ctx!.beginPath();
-				ctx!.fillStyle = near
+				g.beginPath();
+				g.fillStyle = near
 					? `rgba(${GOLD_DOT},.9)`
 					: `rgba(${INK},${(0.36 - point.d * 0.18).toFixed(3)})`;
-				ctx!.arc(point.x, point.y, point.r, 0, Math.PI * 2);
-				ctx!.fill();
+				g.arc(point.x, point.y, point.r, 0, Math.PI * 2);
+				g.fill();
 			});
 			drawMarker(1, 32);
 			setCounter(points.length * 4137);

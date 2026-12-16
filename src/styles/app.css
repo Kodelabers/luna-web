@@ -21,17 +21,35 @@
 	/* accents */
 	--gold: #f0b429;
 	--gold-ink: #8a5f00;
-	/* #878d9c (not the brief's #8e94a3): 3.27:1 on --surface instead of 2.99:1 — see LNA-51 plan §7.1 */
+	/* #878d9c (not the brief's #8e94a3): 3.27:1 on --surface instead of 2.99:1 — contrast-checked against the WCAG 3:1 graphics minimum */
 	--grey-num: #878d9c;
+	/* hover shades */
+	--ink-hover: #1c2338;
+	--gold-hover: #f5c24d;
+	/* raised navy surfaces (custom select list, toast) */
+	--ink-raised: #141b31;
+	/* legend dots of the solution-space chart (match the canvas colours) */
+	--axis-valid: #8e94a3;
+	--axis-fair: #e0a21b;
 	/* rota cells */
 	--cell-empty: #f6f1e7;
 	--cell-weekend: #ece4d4;
+	/* the same two states on the --bg-2 mini board in Solution */
+	--cell-empty-alt: #e9e1d1;
+	--cell-weekend-alt: #ddd3c1;
 	--cell-go-bg: #dceee2;
 	--cell-go-ink: #2e6a49;
 	--cell-zd-bg: #f7e2ea;
 	--cell-zd-ink: #9b3a60;
-	/* #575b68 (not the brief's #6b6f7d): 5.0:1 on the hatching instead of 3.7:1 — see plan §7.1 */
+	/* #575b68 (not the brief's #6b6f7d): 5.0:1 on the hatching instead of 3.7:1 */
 	--cell-x-ink: #575b68;
+	--cell-x-stripe: #e6ddcb;
+	/* light-green tint ("valid" pills) and neutral bar in the fairness chart */
+	--go-tint: #e3f1e8;
+	--bar-grey: #a3a8b5;
+	/* status colours on navy (form errors, toast) */
+	--error-on-dark: #ff9c86;
+	--ok-on-dark: #7fd9ac;
 	/* "soft" amber callout (the "more…" box in Features) */
 	--soft-bg: #fff6de;
 	--soft-ink: #6b4a00;
@@ -270,7 +288,7 @@ header[id],
 }
 
 .btn-primary:hover {
-	background: #1c2338;
+	background: var(--ink-hover);
 }
 
 .btn-primary .arr {
@@ -297,13 +315,14 @@ header[id],
 
 .btn-gold {
 	width: 100%;
+	margin-top: 8px;
 	padding: 18px 24px;
 	background: var(--gold);
 	color: var(--ink);
 }
 
 .btn-gold:hover {
-	background: #f5c24d;
+	background: var(--gold-hover);
 }
 
 .btn:disabled {
@@ -443,8 +462,9 @@ header[id],
 	top: 6px;
 }
 
-/* 900–1180 px: six links + languages + Prijava do not leave room for a demo button;
-   the same call-to-action is directly below in the hero. */
+/* Up to 1180 px: six links + languages + Prijava leave no room for a demo button
+   (the same call-to-action is right below in the hero). Below 1080 px the links
+   collapse into the burger. */
 @media (max-width: 1180px) {
 	.nav-demo {
 		display: none;
@@ -652,6 +672,11 @@ header[id],
 	padding: 22px 28px 18px;
 }
 
+/* keyboard-focusable scroll region: the outline sits inside the panel, not on its clipped edge */
+.rota-scroll:focus-visible {
+	outline-offset: -3px;
+}
+
 .rota-grid {
 	display: grid;
 	grid-template-columns: 150px repeat(31, minmax(0, 1fr)) 150px;
@@ -748,7 +773,7 @@ header[id],
 }
 
 .bc.x {
-	background: repeating-linear-gradient(135deg, #e6ddcb 0 3px, #f6f1e7 3px 8px);
+	background: repeating-linear-gradient(135deg, var(--cell-x-stripe) 0 3px, var(--cell-empty) 3px 8px);
 	color: var(--cell-x-ink);
 }
 
@@ -1152,11 +1177,11 @@ header[id],
 }
 
 .mini-board .bc.empty {
-	background: #e9e1d1;
+	background: var(--cell-empty-alt);
 }
 
 .mini-board .bc.we {
-	background: #ddd3c1;
+	background: var(--cell-weekend-alt);
 }
 
 .mini-board .bc.locked {
@@ -1288,7 +1313,7 @@ header[id],
 	font-family: var(--font-mono);
 	font-size: 11.5px;
 	color: var(--cell-go-ink);
-	background: #e3f1e8;
+	background: var(--go-tint);
 	padding: 4px 10px;
 	border-radius: 99px;
 	white-space: nowrap;
@@ -1351,7 +1376,7 @@ header[id],
 	display: block;
 	height: 100%;
 	border-radius: 99px;
-	background: #a3a8b5;
+	background: var(--bar-grey);
 	width: 0;
 	transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1538,6 +1563,14 @@ header[id],
 	height: 10px;
 	border-radius: 50%;
 	display: inline-block;
+}
+
+.axes .axis-valid {
+	background: var(--axis-valid);
+}
+
+.axes .axis-fair {
+	background: var(--axis-fair);
 }
 
 .axes .axis-note {
@@ -1957,7 +1990,11 @@ header[id],
 
 .fld input::placeholder,
 .fld textarea::placeholder {
-	color: rgba(255, 253, 248, 0.45);
+	color: rgba(255, 253, 248, 0.5); /* 5.0:1 on the field background (AC10 asks for 4.5:1) */
+}
+
+.cf-turnstile {
+	margin-bottom: 18px;
 }
 
 .fld2 {
@@ -1988,7 +2025,7 @@ header[id],
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.45;
-	color: #ff9c86;
+	color: var(--error-on-dark);
 }
 
 .form-msg {
@@ -2000,13 +2037,13 @@ header[id],
 	font-family: var(--font-mono);
 	font-size: 12px;
 	line-height: 1.5;
-	color: #ff9c86;
+	color: var(--error-on-dark);
 }
 
 .form-msg-success {
 	background: rgba(74, 168, 120, 0.14);
 	box-shadow: inset 0 0 0 1px rgba(127, 217, 172, 0.4);
-	color: #7fd9ac;
+	color: var(--ok-on-dark);
 }
 
 /* ---------- custom select ---------- */
@@ -2066,7 +2103,7 @@ header[id],
 	margin: 0;
 	padding: 6px;
 	list-style: none;
-	background: #141b31;
+	background: var(--ink-raised);
 	border: 1px solid rgba(255, 253, 248, 0.16);
 	border-radius: var(--r-field);
 	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
@@ -2204,6 +2241,10 @@ header[id],
 	color: var(--on-dark);
 }
 
+.f-cta .btn {
+	margin-bottom: 12px;
+}
+
 .f-plain {
 	font-size: 14px;
 	color: var(--ink-3);
@@ -2251,7 +2292,7 @@ header[id],
 	position: relative;
 	overflow: hidden;
 	display: flex;
-	background: #131a30;
+	background: var(--ink-raised);
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: 14px;
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -2276,7 +2317,7 @@ header[id],
 }
 
 .toast-error::before {
-	background: #ff9c86;
+	background: var(--error-on-dark);
 }
 
 .toast-body {
@@ -2297,7 +2338,7 @@ header[id],
 }
 
 .toast-error .toast-icon {
-	color: #ff9c86;
+	color: var(--error-on-dark);
 }
 
 .toast-title {
@@ -2305,7 +2346,7 @@ header[id],
 	font-family: var(--font-sans);
 	font-size: 14.5px;
 	font-weight: 600;
-	color: #fff;
+	color: var(--on-dark);
 }
 
 .toast-desc {
@@ -2335,7 +2376,7 @@ header[id],
 }
 
 .toast-close:hover {
-	color: #fff;
+	color: var(--on-dark);
 }
 
 @keyframes toast-in {

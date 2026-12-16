@@ -1,6 +1,6 @@
 ---
 import { useTranslations, type Locale } from "../../i18n/utils";
-import { ROTA, nameOf } from "../../data/rota";
+import { ROTA, nameOf, isWeekend, baseCell } from "../../data/rota";
 
 interface Props {
 	locale: Locale;
@@ -13,23 +13,9 @@ const r = t.hero.rota;
 const doctors = ROTA.docs.map((_, i) => nameOf(i));
 const days = Array.from({ length: ROTA.days }, (_, i) => i);
 
-// 1 Aug 2026 is a Saturday, so day index t is a weekend day when t % 7 is 0 or 1.
-const isWeekend = (day: number) => day % 7 === 0 || day % 7 === 1;
-
-/**
- * Initial board state: only the constraints (annual leave, unavailable, other duty).
- * Rendered on the server so the page has real content before any script runs and
- * the layout never jumps when the animation starts. The client script repaints the
- * same cells from the same data, so both sides must agree on these rules.
- */
-function baseCell(doctor: number, day: number): { cls: string; text: string } {
-	const d = day + 1;
-	const doc = ROTA.docs[doctor];
-	if (doc.GO.includes(d)) return { cls: "go", text: "GO" };
-	if (doc.X.includes(d)) return { cls: "x", text: "/" };
-	if (doc.ZD.includes(d)) return { cls: "zd", text: "ZD" };
-	return { cls: isWeekend(day) ? "we" : "", text: "" };
-}
+// The grid is rendered on the server in its initial state (constraints only), so the
+// page has real content before any script runs and the layout never jumps when the
+// animation starts. The client script repaints with the same `baseCell`.
 
 const legend = [
 	{ cls: "s24", mark: "24", label: r.legendLong },
@@ -72,7 +58,7 @@ const spread = `${ROTA.solutions[0].spread} ${r.hoursUnit}`;
 			data-hours-unit={r.hoursUnit}
 		>
 			<div class="rota-bar">
-				<span><b>{r.captionLead}</b> {r.captionRest}</span>
+				<span id="rota-caption"><b>{r.captionLead}</b> {r.captionRest}</span>
 				<span class="rota-state">
 					<span class="dots" id="rota-dots" aria-hidden="true">
 						{Array.from({ length: ROTA.solutions.length }, () => <u />)}
@@ -80,7 +66,7 @@ const spread = `${ROTA.solutions[0].spread} ${r.hoursUnit}`;
 					<span id="rota-label">{r.initialLabel}</span>
 				</span>
 			</div>
-			<div class="rota-scroll">
+			<div class="rota-scroll" tabindex="0" role="region" aria-labelledby="rota-caption">
 				<div class="rota-grid" id="rota-grid" role="img" aria-label={r.gridAria}>
 					<div class="rota-label rota-sticky">{r.doctorHeader}</div>
 					{
@@ -139,7 +125,7 @@ const spread = `${ROTA.solutions[0].spread} ${r.hoursUnit}`;
 </header>
 
 <script>
-	import { ROTA, MAX_HOURS, type RotaSolution } from "../../data/rota";
+	import { ROTA, MAX_HOURS, baseCell, type RotaSolution } from "../../data/rota";
 
 	const panel = document.getElementById("rota-panel");
 	const grid = document.getElementById("rota-grid");
@@ -174,17 +160,6 @@ const spread = `${ROTA.solutions[0].spread} ${r.hoursUnit}`;
 		if (cells.some((row) => row.length !== days) || values.length !== staff || dots.length !== total) {
 			console.warn("rota: server-rendered grid does not match ROTA data — animation skipped.");
 		} else {
-			const isWeekend = (day: number) => day % 7 === 0 || day % 7 === 1;
-
-			function baseState(person: number, day: number): [string, string] {
-				const d = day + 1;
-				const doc = ROTA.docs[person];
-				if (doc.GO.includes(d)) return ["go", "GO"];
-				if (doc.X.includes(d)) return ["x", "/"];
-				if (doc.ZD.includes(d)) return ["zd", "ZD"];
-				return [isWeekend(day) ? "we" : "", ""];
-			}
-
 			function setDot(active: number) {
 				dots.forEach((dot, i) => {
 					dot.className = i === active ? "on" : "";
@@ -210,7 +185,7 @@ const spread = `${ROTA.solutions[0].spread} ${r.hoursUnit}`;
 					for (let day = 0; day < days; day++) {
 						const cell = cells[person][day];
 						if (cell.classList.contains("s16") || cell.classList.contains("s24")) {
-							const [cls, text] = baseState(person, day);
+							const { cls, text } = baseCell(person, day);
 							cell.className = `bc ${cls}`.trim();
 							cell.textContent = text;
 						}

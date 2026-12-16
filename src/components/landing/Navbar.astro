@@ -42,6 +42,9 @@ const links = [
 	const burger = document.getElementById("nav-burger");
 	const links = document.getElementById("nav-links");
 
+	// Keep in sync with the burger breakpoint in app.css (max-width: 1080px).
+	const desktop = window.matchMedia("(min-width: 1081px)");
+
 	function closeMenu() {
 		document.body.classList.remove("nav-open");
 		burger?.setAttribute("aria-expanded", "false");
@@ -53,4 +56,17 @@ const links = [
 	});
 
 	links?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+
+	// Escape closes the menu and hands focus back to the burger.
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+			closeMenu();
+			burger?.focus();
+		}
+	});
+
+	// Widening the window past the burger breakpoint must not leave "nav-open" on <body>.
+	desktop.addEventListener("change", (event) => {
+		if (event.matches) closeMenu();
+	});
 </script>

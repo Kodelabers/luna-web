@@ -15,6 +15,16 @@ export interface LegalDocument {
 	sections: LegalSection[];
 }
 
+interface LabelStatus {
+	label: string;
+	status: string;
+}
+
+interface HowStep {
+	title: string;
+	description: string;
+}
+
 export interface TranslationKeys {
 	meta: {
 		title: string;
@@ -44,7 +54,7 @@ export interface TranslationKeys {
 		ctaPrimary: string;
 		ctaSecondary: string;
 		/** Four short facts shown under the hero text. */
-		trust: string[];
+		trust: [string, string, string, string];
 		rota: {
 			/** Bold part of the panel caption. */
 			captionLead: string;
@@ -76,7 +86,7 @@ export interface TranslationKeys {
 	statement: {
 		lead: string;
 		accent: string;
-		notes: string[];
+		notes: [string, string];
 	};
 	solution: {
 		kicker: string;
@@ -87,13 +97,13 @@ export interface TranslationKeys {
 			tag: string;
 			title: string;
 			text: string;
-			/** `tone` is data (drives the colour), not copy — it is identical in every locale. */
-			items: { label: string; status: string; tone: "approved" | "entered" }[];
+			/** The status colour (approved / entered) is presentation, so it lives in Solution.astro, not here. */
+			items: [LabelStatus, LabelStatus, LabelStatus, LabelStatus];
 		};
 		conditions: {
 			tag: string;
 			title: string;
-			items: string[];
+			items: [string, string, string, string];
 		};
 		edits: {
 			tag: string;
@@ -137,10 +147,7 @@ export interface TranslationKeys {
 		axisValid: string;
 		axisFair: string;
 		axisNote: string;
-		steps: {
-			title: string;
-			description: string;
-		}[];
+		steps: [HowStep, HowStep, HowStep, HowStep, HowStep];
 	};
 	features: {
 		kicker: string;
@@ -335,10 +342,10 @@ export const translations: Record<Locale, TranslationKeys> = {
 				text:
 					"Zaposlenici sami upisuju godišnje odmore, edukacije, dostupnost i želje. Voditelj ih odobrava i sve vidi na jednom mjestu, bez papirića i poruka.",
 				items: [
-					{ label: "Godišnji odmor", status: "Odobreno", tone: "approved" },
-					{ label: "Edukacija / kongres", status: "Odobreno", tone: "approved" },
-					{ label: "Nedostupnost", status: "Upisano", tone: "entered" },
-					{ label: "Želja: slobodan vikend", status: "Upisano", tone: "entered" },
+					{ label: "Godišnji odmor", status: "Odobreno" },
+					{ label: "Edukacija / kongres", status: "Odobreno" },
+					{ label: "Nedostupnost", status: "Upisano" },
+					{ label: "Želja: slobodan vikend", status: "Upisano" },
 				],
 			},
 			conditions: {
@@ -766,10 +773,10 @@ export const translations: Record<Locale, TranslationKeys> = {
 				text:
 					"Employees enter their own annual leave, training, availability and wishes. The manager approves them and sees everything in one place, without slips of paper and messages.",
 				items: [
-					{ label: "Annual leave", status: "Approved", tone: "approved" },
-					{ label: "Training / congress", status: "Approved", tone: "approved" },
-					{ label: "Unavailability", status: "Entered", tone: "entered" },
-					{ label: "Wish: free weekend", status: "Entered", tone: "entered" },
+					{ label: "Annual leave", status: "Approved" },
+					{ label: "Training / congress", status: "Approved" },
+					{ label: "Unavailability", status: "Entered" },
+					{ label: "Wish: free weekend", status: "Entered" },
 				],
 			},
 			conditions: {
@@ -1197,10 +1204,10 @@ export const translations: Record<Locale, TranslationKeys> = {
 				text:
 					"Zaposleni sami vpisujejo letne dopuste, izobraževanja, razpoložljivost in želje. Vodja jih odobri in vse vidi na enem mestu, brez lističev in sporočil.",
 				items: [
-					{ label: "Letni dopust", status: "Odobreno", tone: "approved" },
-					{ label: "Izobraževanje / kongres", status: "Odobreno", tone: "approved" },
-					{ label: "Nerazpoložljivost", status: "Vpisano", tone: "entered" },
-					{ label: "Želja: prost vikend", status: "Vpisano", tone: "entered" },
+					{ label: "Letni dopust", status: "Odobreno" },
+					{ label: "Izobraževanje / kongres", status: "Odobreno" },
+					{ label: "Nerazpoložljivost", status: "Vpisano" },
+					{ label: "Želja: prost vikend", status: "Vpisano" },
 				],
 			},
 			conditions: {
@@ -1628,10 +1635,10 @@ export const translations: Record<Locale, TranslationKeys> = {
 				text:
 					"Beschäftigte tragen Urlaub, Fortbildungen, Verfügbarkeit und Wünsche selbst ein. Die Leitung genehmigt sie und sieht alles an einem Ort, ohne Zettel und Nachrichten.",
 				items: [
-					{ label: "Urlaub", status: "Genehmigt", tone: "approved" },
-					{ label: "Fortbildung / Kongress", status: "Genehmigt", tone: "approved" },
-					{ label: "Nichtverfügbarkeit", status: "Eingetragen", tone: "entered" },
-					{ label: "Wunsch: freies Wochenende", status: "Eingetragen", tone: "entered" },
+					{ label: "Urlaub", status: "Genehmigt" },
+					{ label: "Fortbildung / Kongress", status: "Genehmigt" },
+					{ label: "Nichtverfügbarkeit", status: "Eingetragen" },
+					{ label: "Wunsch: freies Wochenende", status: "Eingetragen" },
 				],
 			},
 			conditions: {
