@@ -31,13 +31,12 @@ const resolve = (href: string) => {
 			<div class="f-brand">
 				<a href={home} class="brand"><span class="brand-dot"></span>Luna</a>
 				<p>{t.footer.description}</p>
-				<LanguageSwitcher currentLocale={locale} class="f-lang" />
 			</div>
 
 			{
 				columns.map((column) => (
 					<div class="f-col">
-						<h5>{column.title}</h5>
+						<h3>{column.title}</h3>
 						{column.links.map((link) => (
 							<a
 								href={resolve(link.href)}
@@ -53,8 +52,8 @@ const resolve = (href: string) => {
 			}
 
 			<div class="f-col f-cta">
-				<h5>{t.footer.ctaHeading}</h5>
-				<a href={`${home}#kontakt`} class="btn btn-ink btn-sm" style="margin-bottom:10px;">
+				<h3>{t.footer.ctaHeading}</h3>
+				<a href={`${home}#kontakt`} class="btn btn-primary btn-sm" style="margin-bottom:12px;">
 					{t.footer.ctaButton}
 				</a>
 				<a href={APP_URL} class="f-plain">{t.footer.appLink}</a>
@@ -63,6 +62,7 @@ const resolve = (href: string) => {
 
 		<div class="f-bot">
 			<span>&copy; <span id="footer-year">{year}</span> {t.footer.copyright}</span>
+			<LanguageSwitcher currentLocale={locale} class="f-lang" />
 		</div>
 	</div>
 </footer>

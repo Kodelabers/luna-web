@@ -1,0 +1,20 @@
+---
+import { useTranslations, type Locale } from "../../i18n/utils";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const s = t.statement;
+---
+
+<div class="statement bg-ink">
+	<div class="wrap">
+		<p class="statement-text">{s.lead} <span>{s.accent}</span></p>
+		<div class="statement-notes">
+			{s.notes.map((note) => <p>{note}</p>)}
+		</div>
+	</div>
+</div>

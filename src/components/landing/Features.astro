@@ -10,41 +10,47 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<section class="sec" id="mogucnosti" style="padding-top:0;">
+<section class="sec sec-rule bg-base" id="mogucnosti">
 	<div class="wrap">
-		<span class="kicker">{t.features.kicker}</span>
-		<h2 class="d2">{t.features.title}</h2>
-		<p class="body-lg" style="margin-top:18px;">{t.features.lead}</p>
+		<div class="head-split">
+			<div>
+				<span class="kicker">{t.features.kicker}</span>
+				<h2 class="t-h2s">{t.features.title}</h2>
+			</div>
+			<p class="lead-s">{t.features.lead}</p>
+		</div>
 
-		<div class="caps">
+		<ul class="rule-list closed feat-list">
 			{
 				t.features.items.map((item) => (
-					<div class="cap">
-						<FeatureIcons name={item.icon} class="cap-i" />
-						<h4>{item.title}</h4>
-						<p>{item.description}</p>
-						{item.icon === "contractors" && (
-							<details class="cap-more">
-								<summary>{t.features.moreLabel}</summary>
-								<div class="cap-more-in">
-									<p>{t.features.slotsNote}</p>
-									<div class="cap-slots" aria-hidden="true">
-										{t.features.slots.map((slot) => (
-											<div class="cs-row">
-												<span class="cs-nm">{slot.day}</span>
-												<span class="cs-bar">
-													<i style={`left:${slot.start}%;width:${slot.width}%`} />
-												</span>
-												<span class="cs-t">{slot.label}</span>
-											</div>
-										))}
+					<li class="feat">
+						<FeatureIcons name={item.icon} class="feat-i" />
+						<div>
+							<h3>{item.title}</h3>
+							<p>{item.description}</p>
+							{item.icon === "contractors" && (
+								<details class="cap-more">
+									<summary>{t.features.moreLabel}</summary>
+									<div class="cap-more-in">
+										<p>{t.features.slotsNote}</p>
+										<div class="cap-slots" aria-hidden="true">
+											{t.features.slots.map((slot) => (
+												<div class="cs-row">
+													<span class="cs-nm">{slot.day}</span>
+													<span class="cs-bar">
+														<i style={`left:${slot.start}%;width:${slot.width}%`} />
+													</span>
+													<span class="cs-t">{slot.label}</span>
+												</div>
+											))}
+										</div>
 									</div>
-								</div>
-							</details>
-						)}
-					</div>
+								</details>
+							)}
+						</div>
+					</li>
 				))
 			}
-		</div>
+		</ul>
 	</div>
 </section>

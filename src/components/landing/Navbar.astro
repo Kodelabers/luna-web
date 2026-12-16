@@ -13,6 +13,7 @@ const home = getLocalizedUrl(locale);
 
 const links = [
 	{ href: "#problem", label: t.nav.problem },
+	{ href: "#rjesenje", label: t.nav.solution },
 	{ href: "#uloge", label: t.nav.roles },
 	{ href: "#kako", label: t.nav.how },
 	{ href: "#sigurnost", label: t.nav.security },
@@ -28,7 +29,8 @@ const links = [
 		</div>
 		<div class="nav-right">
 			<LanguageSwitcher currentLocale={locale} />
-			<a href={APP_URL} class="btn btn-line btn-sm">{t.nav.signIn}</a>
+			<a href={APP_URL} class="btn btn-outline">{t.nav.signIn}</a>
+			<a href={`${home}#kontakt`} class="btn btn-primary btn-sm nav-demo">{t.nav.demo}</a>
 			<button class="burger" id="nav-burger" aria-label={t.nav.menuLabel} aria-expanded="false">
 				<i></i>
 			</button>
