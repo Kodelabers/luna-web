@@ -1,4 +1,5 @@
 ---
+import Check from "../icons/Check.astro";
 import { useTranslations, type Locale } from "../../i18n/utils";
 
 interface Props {
@@ -9,40 +10,35 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<section class="sec roles" id="uloge">
+<section class="sec bg-base" id="uloge">
 	<div class="wrap">
 		<span class="kicker">{t.roles.kicker}</span>
-		<h2 class="d2">{t.roles.title}</h2>
-		<p class="body-lg" style="margin:20px 0;">{t.roles.lead}</p>
+		<h2 class="t-h2 max-20">{t.roles.title}</h2>
+		<p class="lead">{t.roles.lead}</p>
 
-		{
-			t.roles.items.map((role) => (
-				<div class="role">
-					<div class="role-tag">{role.tag}</div>
-					<div>
-						<h3>{role.title}</h3>
-						<p class="role-pain" set:html={role.pain} />
+		<div class="roles-list">
+			{
+				t.roles.items.map((role) => (
+					<div class="role">
+						<div>
+							<div class="role-num">{role.number}</div>
+							<div class="role-name">{role.name}</div>
+						</div>
+						<div>
+							<h3>{role.title}</h3>
+							<p class="role-pain" set:html={role.pain} />
+						</div>
+						<ul class="check-list">
+							{role.fixes.map((fix) => (
+								<li>
+									<Check />
+									{fix}
+								</li>
+							))}
+						</ul>
 					</div>
-					<ul class="role-fix">
-						{role.fixes.map((fix) => (
-							<li>
-								<svg
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2.4"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									aria-hidden="true"
-								>
-									<path d="M20 6 9 17l-5-5" />
-								</svg>
-								{fix}
-							</li>
-						))}
-					</ul>
-				</div>
-			))
-		}
+				))
+			}
+		</div>
 	</div>
 </section>

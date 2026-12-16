@@ -15,6 +15,16 @@ export interface LegalDocument {
 	sections: LegalSection[];
 }
 
+interface LabelStatus {
+	label: string;
+	status: string;
+}
+
+interface HowStep {
+	title: string;
+	description: string;
+}
+
 export interface TranslationKeys {
 	meta: {
 		title: string;
@@ -26,10 +36,13 @@ export interface TranslationKeys {
 	};
 	nav: {
 		problem: string;
+		solution: string;
 		roles: string;
 		how: string;
 		security: string;
 		contact: string;
+		/** Primary call-to-action button in the navigation bar. */
+		demo: string;
 		signIn: string;
 		menuLabel: string;
 	};
@@ -40,14 +53,19 @@ export interface TranslationKeys {
 		subheadline: string;
 		ctaPrimary: string;
 		ctaSecondary: string;
+		/** Four short facts shown under the hero text. */
+		trust: [string, string, string, string];
 		rota: {
-			caption: string;
+			/** Bold part of the panel caption. */
+			captionLead: string;
+			captionRest: string;
 			gridAria: string;
+			doctorHeader: string;
+			overtimeHeader: string;
 			initialLabel: string;
 			solutionLabel: string;
 			fairFirst: string;
 			fairEqual: string;
-			loadTitle: string;
 			spreadLabel: string;
 			hoursUnit: string;
 			legendLong: string;
@@ -58,21 +76,61 @@ export interface TranslationKeys {
 	};
 	problem: {
 		kicker: string;
-		titleLine1: string;
-		titleLine2: string;
+		title: string;
+		collectLabel: string;
+		collectText: string;
+		channels: { item: string; channel: string }[];
+		arrangeLabel: string;
+		rules: string[];
+	};
+	statement: {
+		lead: string;
+		accent: string;
+		notes: [string, string];
+	};
+	solution: {
+		kicker: string;
+		titleLead: string;
+		titleAccent: string;
+		lead: string;
+		requests: {
+			tag: string;
+			title: string;
+			text: string;
+			/** The status colour (approved / entered) is presentation, so it lives in Solution.astro, not here. */
+			items: [LabelStatus, LabelStatus, LabelStatus, LabelStatus];
+		};
+		conditions: {
+			tag: string;
+			title: string;
+			items: [string, string, string, string];
+		};
+		edits: {
+			tag: string;
+			title: string;
+			text: string;
+			lockedLabel: string;
+		};
+		footerText: string;
+		footerLink: string;
+	};
+	result: {
+		kicker: string;
+		titleLead: string;
+		titleAccent: string;
 		lead: string;
 		legalTick: string;
-		barsNote: string;
-		spreadLabel: string;
 		unfairTitle: string;
 		fairTitle: string;
+		spreadCaption: string;
 	};
 	roles: {
 		kicker: string;
 		title: string;
 		lead: string;
 		items: {
-			tag: string;
+			number: string;
+			name: string;
 			title: string;
 			pain: string;
 			fixes: string[];
@@ -89,10 +147,7 @@ export interface TranslationKeys {
 		axisValid: string;
 		axisFair: string;
 		axisNote: string;
-		steps: {
-			title: string;
-			description: string;
-		}[];
+		steps: [HowStep, HowStep, HowStep, HowStep, HowStep];
 	};
 	features: {
 		kicker: string;
@@ -118,7 +173,8 @@ export interface TranslationKeys {
 		lead: string;
 	};
 	contact: {
-		title: string;
+		titleLead: string;
+		titleAccent: string;
 		lead: string;
 		nameLabel: string;
 		namePlaceholder: string;
@@ -196,10 +252,12 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		nav: {
 			problem: "Problem",
+			solution: "Rješenje",
 			roles: "Za koga",
 			how: "Kako radi",
 			security: "Sigurnost",
 			contact: "Kontakt",
+			demo: "Zatražite demo",
 			signIn: "Prijava",
 			menuLabel: "Izbornik",
 		},
@@ -211,16 +269,24 @@ export const translations: Record<Locale, TranslationKeys> = {
 				"Automatizirani rasporedi, odmori i bolovanja — bez tablica i papirologije. Luna pojednostavljuje upravljanje rasporedom medicinskog osoblja.",
 			ctaPrimary: "Zatražite demo",
 			ctaSecondary: "Kako to radi",
+			trust: [
+				"Web aplikacija",
+				"Pristup prema ulogama",
+				"Revizijski trag",
+				"HR · EN · SL · DE",
+			],
 			rota: {
-				caption: "DEŽURSTVA · KOLOVOZ 2026. · 9 LIJEČNIKA",
+				captionLead: "DEŽURSTVA",
+				captionRest: "· KOLOVOZ 2026. · 9 LIJEČNIKA",
 				gridAria:
-					"Animirani prikaz: iz početnog stanja s godišnjim odmorima i nedostupnostima algoritam popunjava mjesečni raspored dežurstava, pa izmjenjuje pet različitih rasporeda koji su svi jednako pravedni.",
+					"Mjesečni raspored dežurstava za devet liječnika. Algoritam izmjenjuje pet rasporeda koji su svi jednako pravedni; razlika u prekovremenim satima između najviše i najmanje opterećenog liječnika je 16 sati.",
+				doctorHeader: "Liječnik",
+				overtimeHeader: "Prekovremeni",
 				initialLabel: "POČETNO STANJE — samo ograničenja",
 				solutionLabel: "RJEŠENJE",
 				fairFirst: "pravedno",
 				fairEqual: "jednako pravedno",
-				loadTitle: "Opterećenje · prekovremeni sati",
-				spreadLabel: "Raspon",
+				spreadLabel: "Raspon prekovremenih",
 				hoursUnit: "h",
 				legendLong: "24-satno dežurstvo",
 				legendShort: "16-satno dežurstvo",
@@ -230,14 +296,87 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		problem: {
 			kicker: "Problem",
-			titleLine1: "Oba su rasporeda zakonita,",
-			titleLine2: "ali nisu jednaka.",
+			title: "Što sve voditelj drži u glavi dok slaže jedan mjesec",
+			collectLabel: "Prvo skupljanje",
+			collectText:
+				"Prije nego raspored uopće počne nastajati, treba skupiti tko je na godišnjem, tko ide na edukaciju ili kongres, kada tko ne može i tko je što zamolio. To stiže porukama, mailom, na papiriću i usput u hodniku, a ništa se od toga ne smije zaboraviti.",
+			channels: [
+				{ item: "Godišnji odmori", channel: "Mail" },
+				{ item: "Edukacije i kongresi", channel: "Poruka" },
+				{ item: "Dostupnost", channel: "Papirić" },
+				{ item: "Pojedinačne želje", channel: "U hodniku" },
+			],
+			arrangeLabel: "Zatim slaganje — sve odjednom",
+			rules: [
+				"Odmor nakon dežurstva",
+				"Tjedni fond sati",
+				"Godišnji i bolovanja",
+				"Edukacije, kongresi",
+				"Tko smije koje dežurstvo",
+				"Razdvajanje teških dežurstava",
+				"Praznici i blagdani",
+				"Slobodan vikend",
+				"Pravedna raspodjela noćnih",
+				"Prekovremeni sati",
+				"Opterećenje iz prošlih mjeseci",
+				"Opterećenje po senioritetu",
+			],
+		},
+		statement: {
+			lead: "Svako pravilo za sebe je jednostavno.",
+			accent: "Problem je što vrijede sva odjednom.",
+			notes: [
+				"Dvadeset ljudi, više smjena, 30 dana: više kombinacija nego što itko može ručno pregledati.",
+				"A kad je mjesec složen, jedno bolovanje vraća sve na početak.",
+			],
+		},
+		solution: {
+			kicker: "Rješenje",
+			titleLead: "Algoritam slaže.",
+			titleAccent: "Voditelj odlučuje.",
+			lead:
+				"Luna skuplja sve zahtjeve na jednom mjestu i slaže cijeli mjesec tako da poštuje sva pravila odjednom. Uvjete zadajete vi i vi radite izmjene.",
+			requests: {
+				tag: "Zahtjevi",
+				title: "Zahtjevi na jednom mjestu",
+				text:
+					"Zaposlenici sami upisuju godišnje odmore, edukacije, dostupnost i želje. Voditelj ih odobrava i sve vidi na jednom mjestu, bez papirića i poruka.",
+				items: [
+					{ label: "Godišnji odmor", status: "Odobreno" },
+					{ label: "Edukacija / kongres", status: "Odobreno" },
+					{ label: "Nedostupnost", status: "Upisano" },
+					{ label: "Želja: slobodan vikend", status: "Upisano" },
+				],
+			},
+			conditions: {
+				tag: "Uvjeti",
+				title: "Vi zadajete uvjete",
+				items: [
+					"Dodijelite određenu smjenu određenoj osobi",
+					"Ograničite opterećenje i prekovremene sate",
+					"Odredite učestalost rotacija",
+					"Zakonska pravila rada i odmora",
+				],
+			},
+			edits: {
+				tag: "Izmjene",
+				title: "Vi radite izmjene",
+				text: "Svaku smjenu možete ručno promijeniti u bilo kojem trenutku.",
+				lockedLabel: "Zaključano",
+			},
+			footerText:
+				"Luna se razvija zajedno s odjelima koji je koriste, a novi uvjeti nastaju iz njihovih stvarnih zahtjeva. Imate pravilo koje ovdje ne vidite?",
+			footerLink: "Napišite nam ga →",
+		},
+		result: {
+			kicker: "Rezultat",
+			titleLead: "Oba su rasporeda zakonita,",
+			titleAccent: "ali nisu jednaka.",
 			lead: "Softver koji „samo radi raspored\" stat će na prvom rješenju koje ne krši nijedno pravilo. Ali unutar zakonskih okvira i dalje postoji ogroman broj rasporeda — i razlika među njima nije formalna, nego ju netko odradi na svojoj koži.",
 			legalTick: "✓ zakonski ispravan",
-			barsNote: "Prekovremeni sati po liječniku",
-			spreadLabel: "Razlika najviše ↔ najmanje",
 			unfairTitle: "Prvi pronađeni raspored",
 			fairTitle: "Raspored koji radi Luna",
+			spreadCaption: "razlika najviše ↔ najmanje",
 		},
 		roles: {
 			kicker: "Za koga",
@@ -245,7 +384,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Ravnomjerna raspodjela je temelj, ali svaka skupina od rasporeda traži nešto svoje.",
 			items: [
 				{
-					tag: "01 / Liječnici",
+					number: "01",
+					name: "Liječnici",
 					title: "Dežurstva koja se ne gomilaju uvijek na istima",
 					pain: 'Napraviti raspored koji poštuje zakon nije teško. Teško je kroz <em>cijeli mjesec ili kvartal</em> držati dežurstva, noćne i vikende ravnomjerno raspoređenima — i pritom paziti da u svakoj smjeni bude dovoljno iskustva uz specijalizante. Luna složi cijeli raspored, a <em>zadnja riječ ostaje kod voditelja</em>.',
 					fixes: [
@@ -255,7 +395,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "02 / Sestre",
+					number: "02",
+					name: "Sestre",
 					title: "Glavna sestra ne skuplja dostupnosti po papirićima",
 					pain: "Najviše vremena odlazi na <em>prikupljanje dostupnosti i želja</em> zaposlenika prije nego raspored uopće počne nastajati. Luna to skupi na jednom mjestu, pa se raspored po smjenama i radilištima generira jednim klikom.",
 					fixes: [
@@ -265,7 +406,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "03 / Ambulante",
+					number: "03",
+					name: "Ambulante",
 					title: "Dostupnost suradnika bez trideset poruka i poziva",
 					pain: "Privatne ambulante rade s vanjskim suradnicima koji dolaze iz drugih ustanova. Najveći trošak vremena nije sam raspored, nego <em>prikupljanje njihove dostupnosti</em> i popunjavanje otvorenih smjena. A dostupnost rijetko ide po cijelom danu — netko može <em>tek popodne od 16</em>, netko samo <em>jutrom do 14</em>.",
 					fixes: [
@@ -377,7 +519,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Rasporedi, bolovanja i osobni podaci zaposlenika spadaju među osjetljivije podatke koje ustanova drži. Zato su pristup i vidljivost vezani uz ulogu u ustanovi, a svaka promjena statusa zahtjeva ostaje zabilježena u revizijskom tragu.",
 		},
 		contact: {
-			title: "Pokažite nam svoj najgori mjesec",
+			titleLead: "Pokažite nam svoj",
+			titleAccent: "najgori mjesec",
 			lead: "Pošaljite nam raspored koji vam je zadao najviše muke. Na demo pozivu pokazujemo što Luna napravi s njim — i koliko se raspon opterećenja smanji.",
 			nameLabel: "IME I PREZIME",
 			namePlaceholder: "Ana Anić",
@@ -433,7 +576,7 @@ export const translations: Record<Locale, TranslationKeys> = {
 			product: "Proizvod",
 			productLinks: [
 				{ label: "Mogućnosti", href: "#mogucnosti" },
-				{ label: "AI raspoređivanje", href: "#kako" },
+				{ label: "Rješenje", href: "#rjesenje" },
 				{ label: "Kako radi", href: "#kako" },
 				{ label: "Sigurnost", href: "#sigurnost" },
 			],
@@ -540,10 +683,12 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		nav: {
 			problem: "Problem",
+			solution: "Solution",
 			roles: "Who it's for",
 			how: "How it works",
 			security: "Security",
 			contact: "Contact",
+			demo: "Request a demo",
 			signIn: "Sign in",
 			menuLabel: "Menu",
 		},
@@ -555,16 +700,24 @@ export const translations: Record<Locale, TranslationKeys> = {
 				"Automated schedules, leave, and sick days — no spreadsheets, no paperwork. Luna simplifies workforce management for medical staff.",
 			ctaPrimary: "Request a demo",
 			ctaSecondary: "How it works",
+			trust: [
+				"Web application",
+				"Role-based access",
+				"Audit trail",
+				"HR · EN · SL · DE",
+			],
 			rota: {
-				caption: "ON-CALL DUTY · AUGUST 2026 · 9 DOCTORS",
+				captionLead: "ON-CALL DUTY",
+				captionRest: "· AUGUST 2026 · 9 DOCTORS",
 				gridAria:
-					"Animated view: starting from annual leave and unavailability constraints, the algorithm fills in the monthly on-call schedule, then cycles through five different schedules that are all equally fair.",
+					"Monthly on-call schedule for nine doctors. The algorithm cycles through five schedules that are all equally fair; the difference in overtime hours between the most and the least loaded doctor is 16 hours.",
+				doctorHeader: "Doctor",
+				overtimeHeader: "Overtime",
 				initialLabel: "INITIAL STATE — constraints only",
 				solutionLabel: "SOLUTION",
 				fairFirst: "fair",
 				fairEqual: "equally fair",
-				loadTitle: "Workload · overtime hours",
-				spreadLabel: "Spread",
+				spreadLabel: "Overtime spread",
 				hoursUnit: "h",
 				legendLong: "24-hour shift",
 				legendShort: "16-hour shift",
@@ -574,14 +727,87 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		problem: {
 			kicker: "Problem",
-			titleLine1: "Both shift schedules are legal,",
-			titleLine2: "but they are not equal.",
+			title: "Everything a manager keeps in mind while building a single month",
+			collectLabel: "First, gathering",
+			collectText:
+				"Before a shift schedule even starts to take shape, you have to collect who is on annual leave, who is going to training or a congress, when each person cannot work and who asked for what. It arrives by message, by email, on slips of paper and in passing in the hallway, and none of it can be forgotten.",
+			channels: [
+				{ item: "Annual leave", channel: "Email" },
+				{ item: "Training and congresses", channel: "Message" },
+				{ item: "Availability", channel: "Slip of paper" },
+				{ item: "Individual requests", channel: "In the hallway" },
+			],
+			arrangeLabel: "Then arranging — everything at once",
+			rules: [
+				"Rest after on-call duty",
+				"Weekly working hours",
+				"Annual leave and sick leave",
+				"Training, congresses",
+				"Who may take which on-call duty",
+				"Spacing out demanding on-call duties",
+				"Public holidays",
+				"Free weekend",
+				"Fair distribution of night shifts",
+				"Overtime hours",
+				"Workload carried over from previous months",
+				"Workload by seniority",
+			],
+		},
+		statement: {
+			lead: "Each rule on its own is simple.",
+			accent: "The problem is that they all apply at once.",
+			notes: [
+				"Twenty people, multiple shifts, 30 days: more combinations than anyone could check by hand.",
+				"And once the month is built, a single sick day sends everything back to the start.",
+			],
+		},
+		solution: {
+			kicker: "Solution",
+			titleLead: "The algorithm schedules.",
+			titleAccent: "The manager decides.",
+			lead:
+				"Luna collects all requests in one place and builds the whole month so that every rule is respected at once. You set the conditions and you make the changes.",
+			requests: {
+				tag: "Requests",
+				title: "Requests in one place",
+				text:
+					"Employees enter their own annual leave, training, availability and wishes. The manager approves them and sees everything in one place, without slips of paper and messages.",
+				items: [
+					{ label: "Annual leave", status: "Approved" },
+					{ label: "Training / congress", status: "Approved" },
+					{ label: "Unavailability", status: "Entered" },
+					{ label: "Wish: free weekend", status: "Entered" },
+				],
+			},
+			conditions: {
+				tag: "Conditions",
+				title: "You set the conditions",
+				items: [
+					"Assign a specific shift to a specific person",
+					"Limit workload and overtime hours",
+					"Set how often rotations occur",
+					"Legal rules on work and rest",
+				],
+			},
+			edits: {
+				tag: "Changes",
+				title: "You make the changes",
+				text: "You can change any shift manually at any time.",
+				lockedLabel: "Locked",
+			},
+			footerText:
+				"Luna evolves together with the departments that use it, and new conditions come from their real requirements. Do you have a rule you don't see here?",
+			footerLink: "Write to us →",
+		},
+		result: {
+			kicker: "Result",
+			titleLead: "Both shift schedules are legal,",
+			titleAccent: "but they are not equal.",
 			lead: "Software that “just makes a shift schedule” stops at the first solution that breaks no rule. But within the legal boundaries an enormous number of shift schedules still exists — and the difference is not a formality — someone ends up living it.",
 			legalTick: "✓ legally compliant",
-			barsNote: "Overtime hours per doctor",
-			spreadLabel: "Highest ↔ lowest difference",
 			unfairTitle: "First shift schedule found",
 			fairTitle: "The shift schedule Luna produces",
+			spreadCaption: "highest ↔ lowest difference",
 		},
 		roles: {
 			kicker: "Who it's for",
@@ -589,7 +815,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "An even distribution is the foundation, but each group needs something specific from a shift schedule.",
 			items: [
 				{
-					tag: "01 / Doctors",
+					number: "01",
+					name: "Doctors",
 					title: "On-call duty that doesn't always pile up on the same people",
 					pain: "Building a shift schedule that follows the law is not hard. What is hard is keeping on-call shifts, nights, and weekends evenly distributed across <em>an entire month or quarter</em> — while making sure every shift has enough experience alongside the residents. Luna assembles the whole shift schedule, and <em>the final word stays with the manager</em>.",
 					fixes: [
@@ -599,7 +826,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "02 / Nurses",
+					number: "02",
+					name: "Nurses",
 					title: "The head nurse no longer collects availability on paper slips",
 					pain: "Most of the time goes into <em>collecting availability and preferences</em> from staff before the shift schedule even starts taking shape. Luna gathers that in one place, so the shift and workstation schedule is generated with a single click.",
 					fixes: [
@@ -609,7 +837,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "03 / Clinics",
+					number: "03",
+					name: "Clinics",
 					title: "Contractor availability without thirty messages and calls",
 					pain: "Private clinics work with external contractors who come from other institutions. The biggest time cost is not the shift schedule itself, but <em>collecting their availability</em> and filling open shifts. And availability rarely covers a whole day — one person is free <em>only from 4 pm</em>, another <em>only until 2 pm</em>.",
 					fixes: [
@@ -721,7 +950,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Shift schedules, sick leave, and personal employee records are among the more sensitive data an institution holds. That is why access and visibility follow the person's role within the institution, and every request status change is recorded in an audit trail.",
 		},
 		contact: {
-			title: "Show us your worst month",
+			titleLead: "Show us your",
+			titleAccent: "worst month",
 			lead: "Send us the shift schedule that gave you the most trouble. On the demo call we show what Luna does with it — and how much the workload spread shrinks.",
 			nameLabel: "FULL NAME",
 			namePlaceholder: "Jane Doe",
@@ -777,7 +1007,7 @@ export const translations: Record<Locale, TranslationKeys> = {
 			product: "Product",
 			productLinks: [
 				{ label: "Features", href: "#mogucnosti" },
-				{ label: "AI scheduling", href: "#kako" },
+				{ label: "Solution", href: "#rjesenje" },
 				{ label: "How it works", href: "#kako" },
 				{ label: "Security", href: "#sigurnost" },
 			],
@@ -884,10 +1114,12 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		nav: {
 			problem: "Problem",
+			solution: "Rešitev",
 			roles: "Za koga",
 			how: "Kako deluje",
 			security: "Varnost",
 			contact: "Kontakt",
+			demo: "Naročite predstavitev",
 			signIn: "Prijava",
 			menuLabel: "Meni",
 		},
@@ -899,16 +1131,24 @@ export const translations: Record<Locale, TranslationKeys> = {
 				"Avtomatizirani razporedi, dopusti in bolniške — brez preglednic in papirjev. Luna poenostavi upravljanje razporedov medicinskega osebja.",
 			ctaPrimary: "Naročite predstavitev",
 			ctaSecondary: "Kako deluje",
+			trust: [
+				"Spletna aplikacija",
+				"Dostop glede na vlogo",
+				"Revizijska sled",
+				"HR · EN · SL · DE",
+			],
 			rota: {
-				caption: "DEŽURSTVA · AVGUST 2026 · 9 ZDRAVNIKOV",
+				captionLead: "DEŽURSTVA",
+				captionRest: "· AVGUST 2026 · 9 ZDRAVNIKOV",
 				gridAria:
-					"Animiran prikaz: iz začetnega stanja z dopusti in nerazpoložljivostmi algoritem zapolni mesečni razpored dežurstev, nato pa izmenjuje pet različnih razporedov, ki so vsi enako pravični.",
+					"Mesečni razpored dežurstev za devet zdravnikov. Algoritem izmenjuje pet razporedov, ki so vsi enako pravični; razlika v nadurah med najbolj in najmanj obremenjenim zdravnikom je 16 ur.",
+				doctorHeader: "Zdravnik",
+				overtimeHeader: "Nadure",
 				initialLabel: "ZAČETNO STANJE — samo omejitve",
 				solutionLabel: "REŠITEV",
 				fairFirst: "pravično",
 				fairEqual: "enako pravično",
-				loadTitle: "Obremenitev · nadure",
-				spreadLabel: "Razpon",
+				spreadLabel: "Razpon nadur",
 				hoursUnit: "h",
 				legendLong: "24-urno dežurstvo",
 				legendShort: "16-urno dežurstvo",
@@ -918,14 +1158,87 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		problem: {
 			kicker: "Problem",
-			titleLine1: "Oba razporeda sta zakonita,",
-			titleLine2: "a nista enaka.",
+			title: "Kaj vse vodja drži v glavi, ko sestavlja en mesec",
+			collectLabel: "Najprej zbiranje",
+			collectText:
+				"Preden razpored sploh začne nastajati, je treba zbrati, kdo je na dopustu, kdo gre na izobraževanje ali kongres, kdaj kdo ne more in kdo je kaj prosil. To prihaja s sporočili, po e-pošti, na lističih in mimogrede na hodniku, nič od tega pa se ne sme pozabiti.",
+			channels: [
+				{ item: "Letni dopusti", channel: "E-pošta" },
+				{ item: "Izobraževanja in kongresi", channel: "Sporočilo" },
+				{ item: "Razpoložljivost", channel: "Listek" },
+				{ item: "Posamezne želje", channel: "Na hodniku" },
+			],
+			arrangeLabel: "Nato sestavljanje — vse naenkrat",
+			rules: [
+				"Počitek po dežurstvu",
+				"Tedenska delovna obveznost",
+				"Letni dopust in bolniške",
+				"Izobraževanja, kongresi",
+				"Kdo sme katero dežurstvo",
+				"Razmik med težkimi dežurstvi",
+				"Prazniki in dela prosti dnevi",
+				"Prost vikend",
+				"Pravična porazdelitev nočnih",
+				"Nadure",
+				"Obremenitev iz preteklih mesecev",
+				"Obremenitev glede na senioriteto",
+			],
+		},
+		statement: {
+			lead: "Vsako pravilo zase je preprosto.",
+			accent: "Težava je, da veljajo vsa naenkrat.",
+			notes: [
+				"Dvajset ljudi, več izmen, 30 dni: več kombinacij, kot jih lahko kdor koli ročno preveri.",
+				"In ko je mesec sestavljen, ena bolniška vse vrne na začetek.",
+			],
+		},
+		solution: {
+			kicker: "Rešitev",
+			titleLead: "Algoritem sestavi.",
+			titleAccent: "Vodja odloči.",
+			lead:
+				"Luna zbere vse zahteve na enem mestu in sestavi cel mesec tako, da upošteva vsa pravila naenkrat. Pogoje določite vi in vi tudi delate spremembe.",
+			requests: {
+				tag: "Zahteve",
+				title: "Zahteve na enem mestu",
+				text:
+					"Zaposleni sami vpisujejo letne dopuste, izobraževanja, razpoložljivost in želje. Vodja jih odobri in vse vidi na enem mestu, brez lističev in sporočil.",
+				items: [
+					{ label: "Letni dopust", status: "Odobreno" },
+					{ label: "Izobraževanje / kongres", status: "Odobreno" },
+					{ label: "Nerazpoložljivost", status: "Vpisano" },
+					{ label: "Želja: prost vikend", status: "Vpisano" },
+				],
+			},
+			conditions: {
+				tag: "Pogoji",
+				title: "Vi določate pogoje",
+				items: [
+					"Določeno izmeno dodelite določeni osebi",
+					"Omejite obremenitev in nadure",
+					"Določite pogostost rotacij",
+					"Zakonska pravila dela in počitka",
+				],
+			},
+			edits: {
+				tag: "Spremembe",
+				title: "Vi delate spremembe",
+				text: "Vsako izmeno lahko kadar koli ročno spremenite.",
+				lockedLabel: "Zaklenjeno",
+			},
+			footerText:
+				"Luna se razvija skupaj z oddelki, ki jo uporabljajo, novi pogoji pa nastajajo iz njihovih dejanskih potreb. Imate pravilo, ki ga tukaj ne vidite?",
+			footerLink: "Napišite nam ga →",
+		},
+		result: {
+			kicker: "Rezultat",
+			titleLead: "Oba razporeda sta zakonita,",
+			titleAccent: "a nista enaka.",
 			lead: "Programska oprema, ki „samo naredi razpored\", se ustavi pri prvi rešitvi, ki ne krši nobenega pravila. A znotraj zakonskih okvirov še vedno obstaja ogromno število razporedov — in razlika med njimi ni formalna, temveč jo nekdo občuti na svoji koži.",
 			legalTick: "✓ zakonsko ustrezen",
-			barsNote: "Nadure na zdravnika",
-			spreadLabel: "Razlika največ ↔ najmanj",
 			unfairTitle: "Prvi najdeni razpored",
 			fairTitle: "Razpored, ki ga naredi Luna",
+			spreadCaption: "razlika največ ↔ najmanj",
 		},
 		roles: {
 			kicker: "Za koga",
@@ -933,7 +1246,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Enakomerna porazdelitev je temelj, a vsaka skupina od razporeda potrebuje nekaj svojega.",
 			items: [
 				{
-					tag: "01 / Zdravniki",
+					number: "01",
+					name: "Zdravniki",
 					title: "Dežurstva, ki se ne kopičijo vedno pri istih",
 					pain: "Narediti razpored, ki spoštuje zakon, ni težko. Težko je skozi <em>cel mesec ali četrtletje</em> ohranjati dežurstva, nočne in vikende enakomerno razporejene — in hkrati paziti, da je v vsaki izmeni dovolj izkušenj ob specializantih. Luna sestavi celoten razpored, <em>zadnja beseda pa ostane pri vodji</em>.",
 					fixes: [
@@ -943,7 +1257,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "02 / Medicinske sestre",
+					number: "02",
+					name: "Medicinske sestre",
 					title: "Glavna sestra ne zbira razpoložljivosti po listkih",
 					pain: "Največ časa gre za <em>zbiranje razpoložljivosti in želja</em> zaposlenih, preden razpored sploh začne nastajati. Luna to zbere na enem mestu, tako da se razpored po izmenah in delovnih mestih generira z enim klikom.",
 					fixes: [
@@ -953,7 +1268,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "03 / Ambulante",
+					number: "03",
+					name: "Ambulante",
 					title: "Razpoložljivost sodelavcev brez tridesetih sporočil in klicev",
 					pain: "Zasebne ambulante delajo z zunanjimi sodelavci, ki prihajajo iz drugih ustanov. Največji strošek časa ni sam razpored, temveč <em>zbiranje njihove razpoložljivosti</em> in zapolnjevanje odprtih izmen. Razpoložljivost pa redko velja za cel dan — nekdo lahko <em>šele popoldne od 16</em>, nekdo samo <em>zjutraj do 14</em>.",
 					fixes: [
@@ -1065,7 +1381,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Razporedi, bolniške in osebni podatki zaposlenih sodijo med občutljivejše podatke, ki jih hrani ustanova. Zato sta dostop in vidnost vezana na vlogo v ustanovi, vsaka sprememba statusa zahtevka pa ostane zabeležena v revizijski sledi.",
 		},
 		contact: {
-			title: "Pokažite nam svoj najhujši mesec",
+			titleLead: "Pokažite nam svoj",
+			titleAccent: "najhujši mesec",
 			lead: "Pošljite nam razpored, ki vam je povzročil največ težav. Na predstavitvenem klicu pokažemo, kaj Luna naredi z njim — in koliko se razpon obremenitve zmanjša.",
 			nameLabel: "IME IN PRIIMEK",
 			namePlaceholder: "Ana Novak",
@@ -1121,7 +1438,7 @@ export const translations: Record<Locale, TranslationKeys> = {
 			product: "Proizvod",
 			productLinks: [
 				{ label: "Funkcionalnosti", href: "#mogucnosti" },
-				{ label: "AI razporejanje", href: "#kako" },
+				{ label: "Rešitev", href: "#rjesenje" },
 				{ label: "Kako deluje", href: "#kako" },
 				{ label: "Varnost", href: "#sigurnost" },
 			],
@@ -1228,10 +1545,12 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		nav: {
 			problem: "Problem",
+			solution: "Lösung",
 			roles: "Für wen",
 			how: "So funktioniert es",
 			security: "Sicherheit",
 			contact: "Kontakt",
+			demo: "Demo anfragen",
 			signIn: "Anmelden",
 			menuLabel: "Menü",
 		},
@@ -1243,16 +1562,24 @@ export const translations: Record<Locale, TranslationKeys> = {
 				"Automatisierte Dienstpläne, Urlaub und Krankmeldungen — ohne Tabellen und Papierkram. Luna vereinfacht die Dienstplanung für medizinisches Personal.",
 			ctaPrimary: "Demo anfragen",
 			ctaSecondary: "So funktioniert es",
+			trust: [
+				"Web-Anwendung",
+				"Rollenbasierter Zugriff",
+				"Prüfpfad",
+				"HR · EN · SL · DE",
+			],
 			rota: {
-				caption: "BEREITSCHAFTSDIENST · AUGUST 2026 · 9 ÄRZTINNEN UND ÄRZTE",
+				captionLead: "BEREITSCHAFTSDIENST",
+				captionRest: "· AUGUST 2026 · 9 ÄRZTINNEN UND ÄRZTE",
 				gridAria:
-					"Animierte Darstellung: Ausgehend von Urlaubs- und Verfügbarkeitsbeschränkungen füllt der Algorithmus den monatlichen Bereitschaftsplan und wechselt anschließend zwischen fünf verschiedenen Plänen, die alle gleich fair sind.",
+					"Monatlicher Bereitschaftsplan für neun Ärztinnen und Ärzte. Der Algorithmus wechselt zwischen fünf Plänen, die alle gleich fair sind; der Unterschied bei den Überstunden zwischen der am stärksten und der am wenigsten belasteten Person beträgt 16 Stunden.",
+				doctorHeader: "Ärztin/Arzt",
+				overtimeHeader: "Überstunden",
 				initialLabel: "AUSGANGSLAGE — nur Beschränkungen",
 				solutionLabel: "LÖSUNG",
 				fairFirst: "fair",
 				fairEqual: "genauso fair",
-				loadTitle: "Belastung · Überstunden",
-				spreadLabel: "Spanne",
+				spreadLabel: "Spanne der Überstunden",
 				hoursUnit: "h",
 				legendLong: "24-Stunden-Dienst",
 				legendShort: "16-Stunden-Dienst",
@@ -1262,14 +1589,87 @@ export const translations: Record<Locale, TranslationKeys> = {
 		},
 		problem: {
 			kicker: "Problem",
-			titleLine1: "Beide Dienstpläne sind rechtmäßig,",
-			titleLine2: "aber sie sind nicht gleich.",
+			title: "Was eine Leitung alles im Kopf behalten muss, während sie einen Monat plant",
+			collectLabel: "Zuerst das Sammeln",
+			collectText:
+				"Bevor ein Dienstplan überhaupt entstehen kann, muss gesammelt werden, wer im Urlaub ist, wer auf Fortbildung oder zu einem Kongress geht, wann wer nicht kann und wer was gewünscht hat. Das kommt per Nachricht, per E-Mail, auf Zetteln und nebenbei auf dem Flur, und nichts davon darf vergessen werden.",
+			channels: [
+				{ item: "Urlaub", channel: "E-Mail" },
+				{ item: "Fortbildungen und Kongresse", channel: "Nachricht" },
+				{ item: "Verfügbarkeit", channel: "Zettel" },
+				{ item: "Einzelwünsche", channel: "Auf dem Flur" },
+			],
+			arrangeLabel: "Dann das Planen — alles auf einmal",
+			rules: [
+				"Ruhezeit nach dem Dienst",
+				"Wochenarbeitszeit",
+				"Urlaub und Krankmeldungen",
+				"Fortbildungen, Kongresse",
+				"Wer welchen Dienst übernehmen darf",
+				"Schwere Dienste auseinanderlegen",
+				"Feiertage",
+				"Freies Wochenende",
+				"Faire Verteilung der Nachtdienste",
+				"Überstunden",
+				"Belastung aus den Vormonaten",
+				"Belastung nach Erfahrungsstufe",
+			],
+		},
+		statement: {
+			lead: "Jede Regel für sich ist einfach.",
+			accent: "Das Problem ist, dass alle gleichzeitig gelten.",
+			notes: [
+				"Zwanzig Personen, mehrere Schichten, 30 Tage: mehr Kombinationen, als irgendjemand von Hand prüfen könnte.",
+				"Und ist der Monat einmal geplant, wirft eine einzige Krankmeldung alles wieder auf Anfang zurück.",
+			],
+		},
+		solution: {
+			kicker: "Lösung",
+			titleLead: "Der Algorithmus plant.",
+			titleAccent: "Die Leitung entscheidet.",
+			lead:
+				"Luna sammelt alle Anfragen an einem Ort und plant den ganzen Monat so, dass alle Regeln gleichzeitig eingehalten werden. Die Bedingungen legen Sie fest, und die Änderungen nehmen Sie vor.",
+			requests: {
+				tag: "Anfragen",
+				title: "Anfragen an einem Ort",
+				text:
+					"Beschäftigte tragen Urlaub, Fortbildungen, Verfügbarkeit und Wünsche selbst ein. Die Leitung genehmigt sie und sieht alles an einem Ort, ohne Zettel und Nachrichten.",
+				items: [
+					{ label: "Urlaub", status: "Genehmigt" },
+					{ label: "Fortbildung / Kongress", status: "Genehmigt" },
+					{ label: "Nichtverfügbarkeit", status: "Eingetragen" },
+					{ label: "Wunsch: freies Wochenende", status: "Eingetragen" },
+				],
+			},
+			conditions: {
+				tag: "Bedingungen",
+				title: "Sie legen die Bedingungen fest",
+				items: [
+					"Eine bestimmte Schicht einer bestimmten Person zuweisen",
+					"Belastung und Überstunden begrenzen",
+					"Die Häufigkeit der Rotationen festlegen",
+					"Gesetzliche Arbeits- und Ruhezeitregeln",
+				],
+			},
+			edits: {
+				tag: "Änderungen",
+				title: "Sie nehmen die Änderungen vor",
+				text: "Jede Schicht können Sie jederzeit manuell ändern.",
+				lockedLabel: "Gesperrt",
+			},
+			footerText:
+				"Luna entwickelt sich gemeinsam mit den Abteilungen, die sie nutzen, und neue Bedingungen entstehen aus deren tatsächlichen Anforderungen. Haben Sie eine Regel, die Sie hier nicht sehen?",
+			footerLink: "Schreiben Sie uns →",
+		},
+		result: {
+			kicker: "Ergebnis",
+			titleLead: "Beide Dienstpläne sind rechtmäßig,",
+			titleAccent: "aber sie sind nicht gleich.",
 			lead: "Software, die „einfach einen Dienstplan erstellt“, hält bei der ersten Lösung an, die keine Regel verletzt. Doch innerhalb des rechtlichen Rahmens gibt es weiterhin eine enorme Zahl möglicher Pläne — und der Unterschied zwischen ihnen ist keine Formalität, sondern etwas, das jemand am eigenen Leib spürt.",
 			legalTick: "✓ rechtlich korrekt",
-			barsNote: "Überstunden pro Ärztin/Arzt",
-			spreadLabel: "Differenz höchste ↔ niedrigste",
 			unfairTitle: "Erster gefundener Dienstplan",
 			fairTitle: "Der Dienstplan von Luna",
+			spreadCaption: "Differenz höchste ↔ niedrigste",
 		},
 		roles: {
 			kicker: "Für wen",
@@ -1277,7 +1677,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Eine gleichmäßige Verteilung ist die Grundlage, doch jede Gruppe braucht vom Dienstplan etwas anderes.",
 			items: [
 				{
-					tag: "01 / Ärzteschaft",
+					number: "01",
+					name: "Ärzteschaft",
 					title: "Dienste, die sich nicht immer bei denselben häufen",
 					pain: "Einen gesetzeskonformen Dienstplan zu erstellen ist nicht schwer. Schwer ist es, Bereitschaftsdienste, Nachtschichten und Wochenenden über <em>einen ganzen Monat oder ein Quartal</em> gleichmäßig zu verteilen — und dabei darauf zu achten, dass in jeder Schicht genug Erfahrung neben den Assistenzärzten steht. Luna stellt den gesamten Plan zusammen, <em>das letzte Wort bleibt aber bei der Leitung</em>.",
 					fixes: [
@@ -1287,7 +1688,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "02 / Pflege",
+					number: "02",
+					name: "Pflege",
 					title: "Die Stationsleitung sammelt keine Verfügbarkeiten mehr auf Zetteln",
 					pain: "Die meiste Zeit geht für das <em>Sammeln von Verfügbarkeiten und Wünschen</em> der Mitarbeitenden drauf, bevor der Dienstplan überhaupt entsteht. Luna bündelt das an einem Ort, sodass der Plan nach Schichten und Arbeitsplätzen mit einem Klick erzeugt wird.",
 					fixes: [
@@ -1297,7 +1699,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 					],
 				},
 				{
-					tag: "03 / Praxen",
+					number: "03",
+					name: "Praxen",
 					title: "Verfügbarkeit externer Kräfte ohne dreißig Nachrichten und Anrufe",
 					pain: "Privatpraxen arbeiten mit externen Kräften aus anderen Einrichtungen. Der größte Zeitaufwand ist nicht der Plan selbst, sondern das <em>Einholen ihrer Verfügbarkeit</em> und das Besetzen offener Schichten. Und Verfügbarkeit gilt selten für einen ganzen Tag — jemand kann <em>erst nachmittags ab 16 Uhr</em>, jemand nur <em>vormittags bis 14 Uhr</em>.",
 					fixes: [
@@ -1409,7 +1812,8 @@ export const translations: Record<Locale, TranslationKeys> = {
 			lead: "Dienstpläne, Krankmeldungen und persönliche Daten von Mitarbeitenden gehören zu den sensibleren Daten einer Einrichtung. Deshalb richten sich Zugriff und Sichtbarkeit nach der Rolle in der Einrichtung, und jede Statusänderung eines Antrags bleibt im Prüfpfad festgehalten.",
 		},
 		contact: {
-			title: "Zeigen Sie uns Ihren schlimmsten Monat",
+			titleLead: "Zeigen Sie uns Ihren",
+			titleAccent: "schlimmsten Monat",
 			lead: "Schicken Sie uns den Dienstplan, der Ihnen die meiste Mühe gemacht hat. Im Demo-Gespräch zeigen wir, was Luna daraus macht — und wie stark die Belastungsspanne schrumpft.",
 			nameLabel: "VOR- UND NACHNAME",
 			namePlaceholder: "Anna Muster",
@@ -1465,7 +1869,7 @@ export const translations: Record<Locale, TranslationKeys> = {
 			product: "Produkt",
 			productLinks: [
 				{ label: "Funktionen", href: "#mogucnosti" },
-				{ label: "KI-Dienstplanung", href: "#kako" },
+				{ label: "Lösung", href: "#rjesenje" },
 				{ label: "So funktioniert es", href: "#kako" },
 				{ label: "Sicherheit", href: "#sigurnost" },
 			],

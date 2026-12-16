@@ -30,4 +30,15 @@ describe("translations structural parity", () => {
 	it.each(locales)("%s features.items has exactly 6 entries (one per FeatureIconName)", (locale) => {
 		expect(translations[locale].features.items).toHaveLength(6);
 	});
+
+	// The redesigned sections are laid out for a fixed number of entries. Fixed-size lists
+	// that are typed as tuples (hero.trust, statement.notes, solution.requests/conditions,
+	// how.steps) fail at `tsc`; the arrays below are still plain `T[]`, so their counts are
+	// pinned here. Parity alone would let all four locales drift together.
+	it.each(locales)("%s has the item counts the redesigned layout expects", (locale) => {
+		const t = translations[locale];
+		expect(t.problem.channels).toHaveLength(4);
+		expect(t.problem.rules).toHaveLength(12);
+		expect(t.roles.items).toHaveLength(3);
+	});
 });

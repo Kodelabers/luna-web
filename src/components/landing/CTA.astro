@@ -14,144 +14,141 @@ const closeLabel = t.common.close;
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-<section class="sec" id="kontakt" style="padding-top:0;">
+<section class="sec bg-ink" id="kontakt">
 	<div class="wrap">
-		<div class="cta">
-			<div class="cta-grid">
-				<div>
-					<h2 class="d2">{c.title}</h2>
-					<p class="body-lg" style="margin-top:20px;">{c.lead}</p>
+		<div class="cta-grid">
+			<div class="cta-copy">
+				<h2 class="t-h2">{c.titleLead} <span>{c.titleAccent}</span></h2>
+				<p class="cta-lead">{c.lead}</p>
+			</div>
+
+			<form
+				id="demo-form"
+				novalidate
+				data-locale={locale}
+				data-label-close={closeLabel}
+				data-msg-name-required={c.errors.nameRequired}
+				data-msg-email-required={c.errors.emailRequired}
+				data-msg-email-invalid={c.errors.emailInvalid}
+				data-msg-submit-failed={c.errors.submitFailed}
+				data-msg-captcha-failed={c.errors.captchaFailed}
+				data-label-submit={c.submit}
+				data-label-submit-pending={c.submitPending}
+				data-toast-success-title={c.toastSuccessTitle}
+				data-toast-error-title={c.toastErrorTitle}
+				data-toast-validation-title={c.toastValidationTitle}
+			>
+				<p class="form-msg form-msg-success" id="demo-form-success" role="status" hidden>
+					{c.success}
+				</p>
+
+				<div class="fld2">
+					<div class="fld">
+						<label for="demo-name">{c.nameLabel}</label>
+						<input
+							id="demo-name"
+							name="name"
+							type="text"
+							placeholder={c.namePlaceholder}
+							autocomplete="name"
+							aria-describedby="demo-name-error"
+						/>
+						<p class="fld-msg" id="demo-name-error" data-error-for="name" hidden></p>
+					</div>
+					<div class="fld">
+						<label for="demo-email">{c.emailLabel}</label>
+						<input
+							id="demo-email"
+							name="email"
+							type="email"
+							placeholder={c.emailPlaceholder}
+							autocomplete="email"
+							aria-describedby="demo-email-error"
+						/>
+						<p class="fld-msg" id="demo-email-error" data-error-for="email" hidden></p>
+					</div>
 				</div>
 
-				<form
-					id="demo-form"
-					novalidate
-					data-locale={locale}
-					data-label-close={closeLabel}
-					data-msg-name-required={c.errors.nameRequired}
-					data-msg-email-required={c.errors.emailRequired}
-					data-msg-email-invalid={c.errors.emailInvalid}
-					data-msg-submit-failed={c.errors.submitFailed}
-					data-msg-captcha-failed={c.errors.captchaFailed}
-					data-label-submit={c.submit}
-					data-label-submit-pending={c.submitPending}
-					data-toast-success-title={c.toastSuccessTitle}
-					data-toast-error-title={c.toastErrorTitle}
-					data-toast-validation-title={c.toastValidationTitle}
-				>
-					<p class="form-msg form-msg-success" id="demo-form-success" role="status" hidden>
-						{c.success}
-					</p>
-
-					<div class="fld2">
-						<div class="fld">
-							<label for="demo-name">{c.nameLabel}</label>
-							<input
-								id="demo-name"
-								name="name"
-								type="text"
-								placeholder={c.namePlaceholder}
-								autocomplete="name"
-								aria-describedby="demo-name-error"
-							/>
-							<p class="fld-msg" id="demo-name-error" data-error-for="name" hidden></p>
-						</div>
-						<div class="fld">
-							<label for="demo-email">{c.emailLabel}</label>
-							<input
-								id="demo-email"
-								name="email"
-								type="email"
-								placeholder={c.emailPlaceholder}
-								autocomplete="email"
-								aria-describedby="demo-email-error"
-							/>
-							<p class="fld-msg" id="demo-email-error" data-error-for="email" hidden></p>
-						</div>
-					</div>
-
-					<div class="fld2">
-						<div class="fld">
-							<label for="demo-org">{c.orgLabel}</label>
-							<input id="demo-org" name="org" type="text" placeholder={c.orgPlaceholder} />
-						</div>
-						<div class="fld">
-							<label for="demo-headcount">{c.headcountLabel}</label>
-							<input
-								id="demo-headcount"
-								name="headcount"
-								type="text"
-								inputmode="numeric"
-								placeholder={c.headcountPlaceholder}
-							/>
-						</div>
-					</div>
-
+				<div class="fld2">
 					<div class="fld">
-						<span class="fld-label" id="demo-scope-label">{c.scopeLabel}</span>
-						<div class="sel" data-open="false">
-							<button
-								type="button"
-								class="sel-btn"
-								aria-haspopup="listbox"
-								aria-expanded="false"
-								aria-labelledby="demo-scope-label demo-scope-value"
+						<label for="demo-org">{c.orgLabel}</label>
+						<input id="demo-org" name="org" type="text" placeholder={c.orgPlaceholder} />
+					</div>
+					<div class="fld">
+						<label for="demo-headcount">{c.headcountLabel}</label>
+						<input
+							id="demo-headcount"
+							name="headcount"
+							type="text"
+							inputmode="numeric"
+							placeholder={c.headcountPlaceholder}
+						/>
+					</div>
+				</div>
+
+				<div class="fld">
+					<span class="fld-label" id="demo-scope-label">{c.scopeLabel}</span>
+					<div class="sel" data-open="false">
+						<button
+							type="button"
+							class="sel-btn"
+							aria-haspopup="listbox"
+							aria-expanded="false"
+							aria-labelledby="demo-scope-label demo-scope-value"
+						>
+							<span class="sel-value" id="demo-scope-value">{c.scopeOptions[0]}</span>
+							<svg
+								class="sel-caret"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.4"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
 							>
-								<span class="sel-value" id="demo-scope-value">{c.scopeOptions[0]}</span>
-								<svg
-									class="sel-caret"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2.4"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									aria-hidden="true"
-								>
-									<path d="m6 9 6 6 6-6"></path>
-								</svg>
-							</button>
-							<ul class="sel-list" role="listbox" aria-labelledby="demo-scope-label" hidden>
-								{
-									c.scopeOptions.map((option, i) => (
-										<li
-											class="sel-opt"
-											role="option"
-											tabindex="-1"
-											aria-selected={i === 0 ? "true" : "false"}
-											data-value={option}
-										>
-											{option}
-										</li>
-									))
-								}
-							</ul>
-							<input type="hidden" name="scope" value={c.scopeOptions[0]} />
-						</div>
+								<path d="m6 9 6 6 6-6"></path>
+							</svg>
+						</button>
+						<ul class="sel-list" role="listbox" aria-labelledby="demo-scope-label" hidden>
+							{
+								c.scopeOptions.map((option, i) => (
+									<li
+										class="sel-opt"
+										role="option"
+										tabindex="-1"
+										aria-selected={i === 0 ? "true" : "false"}
+										data-value={option}
+									>
+										{option}
+									</li>
+								))
+							}
+						</ul>
+						<input type="hidden" name="scope" value={c.scopeOptions[0]} />
 					</div>
+				</div>
 
-					<div class="fld">
-						<label for="demo-problem">{c.problemLabel}</label>
-						<textarea
-							id="demo-problem"
-							name="problem"
-							rows="3"
-							placeholder={c.problemPlaceholder}></textarea>
-					</div>
+				<div class="fld">
+					<label for="demo-problem">{c.problemLabel}</label>
+					<textarea
+						id="demo-problem"
+						name="problem"
+						rows="3"
+						placeholder={c.problemPlaceholder}></textarea>
+				</div>
 
-					<div
-						class="cf-turnstile"
-						data-sitekey={TURNSTILE_SITE_KEY}
-						data-action="contact_form"
-						data-theme="auto"
-						style="margin-bottom:13px;"
-					></div>
+				<div
+					class="cf-turnstile"
+					data-sitekey={TURNSTILE_SITE_KEY}
+					data-action="contact_form"
+					data-theme="auto"
+				></div>
 
-					<button type="submit" class="btn btn-sig" style="width:100%;margin-top:6px;">
-						{c.submit}
-					</button>
-				</form>
-			</div>
+				<button type="submit" class="btn btn-gold">
+					{c.submit}
+				</button>
+			</form>
 		</div>
 	</div>
 </section>

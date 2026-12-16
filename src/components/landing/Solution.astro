@@ -1,0 +1,94 @@
+---
+import Check from "../icons/Check.astro";
+import { useTranslations, type Locale } from "../../i18n/utils";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const s = t.solution;
+
+// Dot colours match the leave / training / unavailability / wish colours of the app.
+const DOT_COLORS = ["#4AA878", "#3D6FD9", "#C64F7C", "#F0B429"];
+// Status tone per request (approved / entered) — presentation, identical in every language.
+const REQUEST_TONES = ["approved", "approved", "entered", "entered"] as const;
+---
+
+<section class="sec bg-base" id="rjesenje">
+	<div class="wrap">
+		<span class="kicker">{s.kicker}</span>
+		<h2 class="t-h2 max-20">{s.titleLead} <span class="hl">{s.titleAccent}</span></h2>
+		<p class="lead">{s.lead}</p>
+
+		<div class="sol-cols">
+			<div class="sol-col">
+				<div class="tag">01 / {s.requests.tag}</div>
+				<h3>{s.requests.title}</h3>
+				<p class="sol-text">{s.requests.text}</p>
+				<div class="req-list">
+					{
+						s.requests.items.map((item, i) => (
+							<div class="req-row">
+								<i class="req-dot" style={`background:${DOT_COLORS[i]}`} />
+								<span class="req-label">{item.label}</span>
+								<span class:list={["req-status", REQUEST_TONES[i]]}>{item.status}</span>
+							</div>
+						))
+					}
+				</div>
+			</div>
+
+			<div class="sol-col">
+				<div class="tag">02 / {s.conditions.tag}</div>
+				<h3>{s.conditions.title}</h3>
+				<ul class="check-list">
+					{
+						s.conditions.items.map((item) => (
+							<li>
+								<Check />
+								{item}
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<div class="sol-col">
+				<div class="tag">03 / {s.edits.tag}</div>
+				<h3>{s.edits.title}</h3>
+				<p class="sol-text">{s.edits.text}</p>
+				<!-- decorative illustration; the label below carries the meaning -->
+				<div class="mini-board" aria-hidden="true">
+					<div class="bc s24">24</div>
+					<div class="bc empty"></div>
+					<div class="bc s16">16</div>
+					<div class="bc s24 locked">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="#F0B429"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<rect x="5" y="11" width="14" height="10" rx="2"></rect>
+							<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+						</svg>
+					</div>
+					<div class="bc we"></div>
+					<div class="bc go">GO</div>
+					<div class="bc s16">16</div>
+					<div class="bc empty"></div>
+				</div>
+				<div class="mini-note">{s.edits.lockedLabel}</div>
+			</div>
+		</div>
+
+		<div class="sol-foot">
+			<p>{s.footerText}</p>
+			<a href="#kontakt" class="link-u">{s.footerLink}</a>
+		</div>
+	</div>
+</section>

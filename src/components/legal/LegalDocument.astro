@@ -14,10 +14,10 @@ const content = t.legal[doc];
 ---
 
 <LandingPage title={`${content.title} | Luna`} description={content.lead} locale={locale}>
-	<section class="sec legal-doc">
-		<div class="wrap" style="max-width:760px;">
-			<h1 class="d2">{content.title}</h1>
-			<p class="body-lg" style="margin-top:16px;">{content.lead}</p>
+	<section class="sec bg-base legal-doc">
+		<div class="wrap">
+			<h1 class="t-h2s">{content.title}</h1>
+			<p class="lead">{content.lead}</p>
 
 			<div class="legal-sections">
 				{
@@ -40,7 +40,15 @@ const content = t.legal[doc];
 
 <style>
 	.legal-doc {
-		padding-top: 0;
+		padding-top: clamp(56px, 6vw, 88px);
+	}
+
+	.legal-doc .wrap {
+		max-width: 760px;
+	}
+
+	.legal-doc .lead {
+		margin-top: 20px;
 	}
 
 	.legal-sections {
@@ -63,6 +71,12 @@ const content = t.legal[doc];
 	}
 
 	.legal-sections :global(a) {
-		color: var(--signal-2);
+		color: var(--gold-ink);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.legal-sections :global(a:hover) {
+		color: var(--ink);
 	}
 </style>

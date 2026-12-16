@@ -1,0 +1,101 @@
+---
+import { useTranslations, type Locale } from "../../i18n/utils";
+import { ROTA, nameOf, MAX_HOURS } from "../../data/rota";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const r = t.result;
+const unit = t.hero.rota.hoursUnit;
+
+// Both columns are rendered on the server straight from the rota data; the client
+// script only animates the bar widths when the section scrolls into view.
+const columns = [
+	{ key: "unfair", win: false, title: r.unfairTitle, data: ROTA.unfair },
+	{ key: "fair", win: true, title: r.fairTitle, data: ROTA.solutions[0] },
+].map((column) => ({
+	...column,
+	big: `${column.data.spread} ${unit}`,
+	mean: column.data.hours.reduce((a, b) => a + b, 0) / column.data.hours.length,
+}));
+---
+
+<section class="sec sec-rule bg-surface" id="rezultat">
+	<div class="wrap">
+		<div class="result-grid">
+			<div>
+				<span class="kicker">{r.kicker}</span>
+				<h2 class="t-h2r">{r.titleLead} <span class="hl">{r.titleAccent}</span></h2>
+				<p class="result-copy">{r.lead}</p>
+			</div>
+
+			<div class="result-cols">
+				{
+					columns.map((column) => (
+						<div class:list={["eq-col", column.win && "win"]}>
+							<span class="tick">{r.legalTick}</span>
+							<div class:list={["big-num", !column.win && "grey"]}>
+								{column.win ? <span class="hl">{column.big}</span> : column.big}
+							</div>
+							<div class="eq-caption">
+								<b>{column.title}</b>
+								<br />
+								{r.spreadCaption}
+							</div>
+							<div class="eq-bars">
+								{column.data.hours.map((hours, i) => (
+									<div class="eqrow">
+										<span class="nm">{nameOf(i)}</span>
+										<span class="eqtrack">
+											<span
+												class="eqfill"
+												data-pct={Math.round((hours / MAX_HOURS) * 100)}
+												style="width:0"
+											/>
+											<span class="mean-line" style={`left:${((column.mean / MAX_HOURS) * 100).toFixed(1)}%`} />
+										</span>
+										<span class="vl">{hours} {unit}</span>
+									</div>
+								))}
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	const columns = document.querySelectorAll<HTMLElement>("#rezultat .eq-col");
+
+	if (columns.length) {
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					entry.target.querySelectorAll<HTMLElement>(".eqfill").forEach((fill, i) => {
+						const width = `${fill.dataset.pct}%`;
+						if (reduced) {
+							fill.style.width = width;
+							return;
+						}
+						// bars fill one after another, 70 ms apart
+						window.setTimeout(() => {
+							fill.style.width = width;
+						}, i * 70);
+					});
+					observer.unobserve(entry.target);
+				});
+			},
+			{ threshold: 0.25 },
+		);
+
+		columns.forEach((column) => observer.observe(column));
+	}
+</script>

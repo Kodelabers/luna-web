@@ -1,5 +1,6 @@
 ---
 import { useTranslations, type Locale } from "../../i18n/utils";
+import { ROTA, nameOf, isWeekend, baseCell } from "../../data/rota";
 
 interface Props {
 	locale: Locale;
@@ -9,26 +10,44 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const r = t.hero.rota;
 
+const doctors = ROTA.docs.map((_, i) => nameOf(i));
+const days = Array.from({ length: ROTA.days }, (_, i) => i);
+
+// The grid is rendered on the server in its initial state (constraints only), so the
+// page has real content before any script runs and the layout never jumps when the
+// animation starts. The client script repaints with the same `baseCell`.
+
 const legend = [
-	{ color: "#F0B429", label: r.legendLong },
-	{ color: "#E85A46", label: r.legendShort },
-	{ color: "#4AA878", label: r.legendLeave },
-	{ color: "#D6608C", label: r.legendUnavailable },
+	{ cls: "s24", mark: "24", label: r.legendLong },
+	{ cls: "s16", mark: "16", label: r.legendShort },
+	{ cls: "go", mark: "GO", label: r.legendLeave },
+	{ cls: "zd", mark: "ZD", label: r.legendUnavailable },
 ];
+
+const spread = `${ROTA.solutions[0].spread} ${r.hoursUnit}`;
 ---
 
 <header class="hero">
 	<div class="wrap">
 		<span class="kicker">{t.hero.kicker}</span>
-		<h1 class="d1">
-			{t.hero.headlineLead}{" "}<span class="em">{t.hero.headlineAccent}</span>.
-		</h1>
-		<p class="hero-sub">{t.hero.subheadline}</p>
-		<div class="hero-cta">
-			<a href="#kontakt" class="btn btn-sig">{t.hero.ctaPrimary}</a>
-			<a href="#kako" class="btn btn-line">{t.hero.ctaSecondary}</a>
+		<div class="hero-top">
+			<h1 class="t-h1">{t.hero.headlineLead}{" "}<span class="hl">{t.hero.headlineAccent}</span>.</h1>
+			<div class="hero-copy">
+				<p class="hero-sub">{t.hero.subheadline}</p>
+				<div class="hero-cta">
+					<a href="#kontakt" class="btn btn-primary"
+						>{t.hero.ctaPrimary} <span class="arr" aria-hidden="true">→</span></a
+					>
+					<a href="#kako" class="link-u">{t.hero.ctaSecondary}</a>
+				</div>
+			</div>
 		</div>
+		<div class="trust">
+			{t.hero.trust.map((item) => <span>{item}</span>)}
+		</div>
+	</div>
 
+	<div class="wrap wrap-wide rota-wrap">
 		<div
 			class="rota-panel"
 			id="rota-panel"
@@ -39,47 +58,81 @@ const legend = [
 			data-hours-unit={r.hoursUnit}
 		>
 			<div class="rota-bar">
-				<span>{r.caption}</span>
-				<span class="dots" id="rota-dots"></span>
-				<span id="rota-label">{r.initialLabel}</span>
+				<span id="rota-caption"><b>{r.captionLead}</b> {r.captionRest}</span>
+				<span class="rota-state">
+					<span class="dots" id="rota-dots" aria-hidden="true">
+						{Array.from({ length: ROTA.solutions.length }, () => <u />)}
+					</span>
+					<span id="rota-label">{r.initialLabel}</span>
+				</span>
 			</div>
-			<div class="rota-stage">
-				<div class="rota-scroll">
-					<div class="rota-grid" id="rota-grid" role="img" aria-label={r.gridAria}></div>
-				</div>
-				<div class="rota-side">
-					<h4>{r.loadTitle}</h4>
-					<div id="rota-bars"></div>
-					<div class="lspread">
-						<span>{r.spreadLabel}</span><b id="rota-spread">—</b>
-					</div>
+			<div class="rota-scroll" tabindex="0" role="region" aria-labelledby="rota-caption">
+				<div class="rota-grid" id="rota-grid" role="img" aria-label={r.gridAria}>
+					<div class="rota-label rota-sticky">{r.doctorHeader}</div>
+					{
+						days.map((day) => (
+							<div
+								class:list={[
+									"bh",
+									isWeekend(day) && "we",
+									ROTA.holidays.includes(day + 1) && "hol",
+								]}
+							>
+								{day + 1}
+								<i>{ROTA.letters[day]}</i>
+							</div>
+						))
+					}
+					<div class="rota-label last">{r.overtimeHeader}</div>
+
+					{
+						doctors.map((name, doctor) => (
+							<>
+								<div class="rota-name rota-sticky">{name}</div>
+								{days.map((day) => {
+									const cell = baseCell(doctor, day);
+									return <div class:list={["bc", cell.cls]}>{cell.text}</div>;
+								})}
+								<div class="rota-total">
+									<span class="rota-val">{`0 ${r.hoursUnit}`}</span>
+									<span class="rota-track">
+										<span class="rota-fill" />
+									</span>
+								</div>
+							</>
+						))
+					}
 				</div>
 			</div>
-			<div class="rota-legend">
-				{
-					legend.map((item) => (
-						<span>
-							<i style={`background:${item.color}`} />
-							{item.label}
-						</span>
-					))
-				}
+			<div class="rota-foot">
+				<div class="legend">
+					{
+						legend.map((item) => (
+							<span>
+								<i class={`bc ${item.cls} mini`}>{item.mark}</i>
+								{item.label}
+							</span>
+						))
+					}
+				</div>
+				<div class="spread">
+					<span class="spread-label">{r.spreadLabel}</span>
+					<span class="spread-value"><span class="hl">{spread}</span></span>
+				</div>
 			</div>
 		</div>
 	</div>
 </header>
 
 <script>
-	import { ROTA, nameOf, MAX_HOURS, type RotaSolution } from "../../data/rota";
+	import { ROTA, MAX_HOURS, baseCell, type RotaSolution } from "../../data/rota";
 
 	const panel = document.getElementById("rota-panel");
 	const grid = document.getElementById("rota-grid");
-	const barsHost = document.getElementById("rota-bars");
-	const spreadEl = document.getElementById("rota-spread");
 	const labelEl = document.getElementById("rota-label");
 	const dotsHost = document.getElementById("rota-dots");
 
-	if (panel && grid && barsHost && spreadEl && labelEl && dotsHost) {
+	if (panel && grid && labelEl && dotsHost) {
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const labels = {
 			initial: panel.dataset.initialLabel ?? "",
@@ -92,185 +145,146 @@ const legend = [
 		const days = ROTA.days;
 		const staff = ROTA.docs.length;
 		const total = ROTA.solutions.length;
-		const cells: HTMLDivElement[][] = [];
 
-		grid.style.gridTemplateColumns = `repeat(${days}, 22px)`;
-
-		const frag = document.createDocumentFragment();
-		for (let day = 0; day < days; day++) {
-			const head = document.createElement("div");
-			head.className = `rcell hd${ROTA.holidays.includes(day + 1) ? " hol" : ""}`;
-			head.innerHTML = `${day + 1}<i>${ROTA.letters[day]}</i>`;
-			frag.appendChild(head);
-		}
+		// The grid is rendered by the server in a fixed order — pick the pieces up by
+		// position instead of rebuilding them: day cells row by row, then per-row totals.
+		const cellNodes = Array.from(grid.querySelectorAll<HTMLElement>(".bc"));
+		const cells: HTMLElement[][] = [];
 		for (let person = 0; person < staff; person++) {
-			cells[person] = [];
-			for (let day = 0; day < days; day++) {
-				const cell = document.createElement("div");
-				cell.className = "rcell";
-				frag.appendChild(cell);
-				cells[person][day] = cell;
+			cells[person] = cellNodes.slice(person * days, (person + 1) * days);
+		}
+		const values = Array.from(grid.querySelectorAll<HTMLElement>(".rota-val"));
+		const fills = Array.from(grid.querySelectorAll<HTMLElement>(".rota-fill"));
+		const dots = Array.from(dotsHost.querySelectorAll<HTMLElement>("u"));
+
+		if (cells.some((row) => row.length !== days) || values.length !== staff || dots.length !== total) {
+			console.warn("rota: server-rendered grid does not match ROTA data — animation skipped.");
+		} else {
+			function setDot(active: number) {
+				dots.forEach((dot, i) => {
+					dot.className = i === active ? "on" : "";
+				});
 			}
-		}
-		grid.appendChild(frag);
 
-		function baseClass(person: number, day: number) {
-			const d = day + 1;
-			if (ROTA.docs[person].GO.includes(d)) return "rcell go";
-			if (ROTA.docs[person].X.includes(d)) return "rcell x";
-			if (ROTA.docs[person].ZD.includes(d)) return "rcell zd";
-			return "rcell";
-		}
-
-		function baseText(person: number, day: number) {
-			const d = day + 1;
-			if (ROTA.docs[person].GO.includes(d)) return "GO";
-			if (ROTA.docs[person].X.includes(d)) return "/";
-			if (ROTA.docs[person].ZD.includes(d)) return "ZD";
-			return "";
-		}
-
-		for (let person = 0; person < staff; person++) {
-			for (let day = 0; day < days; day++) {
-				cells[person][day].className = baseClass(person, day);
-				cells[person][day].textContent = baseText(person, day);
+			function setLoad(solution: RotaSolution) {
+				solution.hours.forEach((value, i) => {
+					fills[i].style.width = `${Math.round((value / MAX_HOURS) * 100)}%`;
+					values[i].textContent = `${value} ${labels.hours}`;
+				});
 			}
-		}
 
-		const fills: HTMLElement[] = [];
-		const values: HTMLElement[] = [];
-		for (let person = 0; person < staff; person++) {
-			const row = document.createElement("div");
-			row.className = "lrow";
-			row.innerHTML = `<span>${nameOf(person)}</span><span class="ltrack"><span class="lfill"></span></span><span class="lval">0</span>`;
-			barsHost.appendChild(row);
-			fills.push(row.querySelector(".lfill") as HTMLElement);
-			values.push(row.querySelector(".lval") as HTMLElement);
-		}
+			function clearLoad() {
+				fills.forEach((fill, i) => {
+					fill.style.width = "0%";
+					values[i].textContent = `0 ${labels.hours}`;
+				});
+			}
 
-		const dots: HTMLElement[] = [];
-		for (let i = 0; i < total; i++) {
-			const dot = document.createElement("u");
-			dotsHost.appendChild(dot);
-			dots.push(dot);
-		}
-
-		function setDot(active: number) {
-			dots.forEach((dot, i) => {
-				dot.className = i === active ? "on" : "";
-			});
-		}
-
-		function setLoad(hours: number[], spread: number) {
-			hours.forEach((value, i) => {
-				fills[i].style.width = `${Math.round((value / MAX_HOURS) * 100)}%`;
-				values[i].textContent = String(value);
-			});
-			spreadEl!.textContent = `${spread} ${labels.hours}`;
-		}
-
-		function clearLoad() {
-			fills.forEach((fill, i) => {
-				fill.style.width = "0%";
-				values[i].textContent = "0";
-			});
-			spreadEl!.textContent = "—";
-		}
-
-		function clearAssignments() {
-			for (let person = 0; person < staff; person++) {
-				for (let day = 0; day < days; day++) {
-					const cell = cells[person][day];
-					if (cell.classList.contains("s16") || cell.classList.contains("s24")) {
-						cell.className = baseClass(person, day);
-						cell.textContent = baseText(person, day);
+			function clearAssignments() {
+				for (let person = 0; person < staff; person++) {
+					for (let day = 0; day < days; day++) {
+						const cell = cells[person][day];
+						if (cell.classList.contains("s16") || cell.classList.contains("s24")) {
+							const { cls, text } = baseCell(person, day);
+							cell.className = `bc ${cls}`.trim();
+							cell.textContent = text;
+						}
 					}
 				}
 			}
-		}
 
-		let timers: number[] = [];
-		function clearTimers() {
-			timers.forEach((id) => window.clearTimeout(id));
-			timers = [];
-		}
-		function later(fn: () => void, ms: number) {
-			timers.push(window.setTimeout(fn, ms));
-		}
-
-		function paintSolution(solution: RotaSolution, animate: boolean, done?: () => void) {
-			const step = animate ? 42 : 0;
-			for (let day = 0; day < days; day++) {
-				const current = day;
-				later(() => {
-					const person = solution.assign[current];
-					if (person == null || person < 0) return;
-					const cell = cells[person][current];
-					cell.className = `rcell ${ROTA.long[current] ? "s24" : "s16"}${animate ? " pop" : ""}`;
-					cell.textContent = ROTA.long[current] ? "24" : "16";
-				}, current * step);
+			let timers: number[] = [];
+			function clearTimers() {
+				timers.forEach((id) => window.clearTimeout(id));
+				timers = [];
 			}
-			later(() => {
-				setLoad(solution.hours, solution.spread);
-				done?.();
-			}, days * step + 60);
-		}
+			function later(fn: () => void, ms: number) {
+				timers.push(window.setTimeout(fn, ms));
+			}
 
-		function solutionLabel(index: number) {
-			const quality = index === 0 ? labels.fairFirst : labels.fairEqual;
-			return `${labels.solution} ${index + 1} / ${total} — <b>${quality}</b>`;
-		}
+			function paintSolution(solution: RotaSolution, animate: boolean, done?: () => void) {
+				const step = animate ? 42 : 0;
+				for (let day = 0; day < days; day++) {
+					const current = day;
+					later(() => {
+						const person = solution.assign[current];
+						if (person == null || person < 0) return;
+						const cell = cells[person][current];
+						const long = ROTA.long[current];
+						cell.className = `bc ${long ? "s24" : "s16"}${animate ? " pop" : ""}`;
+						cell.textContent = long ? "24" : "16";
+					}, current * step);
+				}
+				later(
+					() => {
+						setLoad(solution);
+						done?.();
+					},
+					days * step + 60,
+				);
+			}
 
-		let index = 0;
-		let running = false;
+			function solutionLabel(index: number) {
+				const quality = index === 0 ? labels.fairFirst : labels.fairEqual;
+				return `${labels.solution} ${index + 1} / ${total} — <b>${quality}</b>`;
+			}
 
-		function cycle() {
-			clearTimers();
-			if (index === 0) {
-				clearAssignments();
-				clearLoad();
-				labelEl!.textContent = labels.initial;
-				setDot(-1);
-				later(() => {
-					labelEl!.innerHTML = solutionLabel(0);
-					setDot(0);
-					paintSolution(ROTA.solutions[0], true, () => {
-						index = 1;
+			let index = 0;
+			let running = false;
+
+			function cycle() {
+				clearTimers();
+				if (index === 0) {
+					clearAssignments();
+					clearLoad();
+					labelEl!.textContent = labels.initial;
+					setDot(-1);
+					later(() => {
+						labelEl!.innerHTML = solutionLabel(0);
+						setDot(0);
+						paintSolution(ROTA.solutions[0], true, () => {
+							index = 1;
+							later(cycle, 2600);
+						});
+					}, 1100);
+				} else {
+					labelEl!.innerHTML = solutionLabel(index);
+					setDot(index);
+					clearAssignments();
+					paintSolution(ROTA.solutions[index], true, () => {
+						index = (index + 1) % total;
 						later(cycle, 2600);
 					});
-				}, 1100);
-			} else {
-				labelEl!.innerHTML = solutionLabel(index);
-				setDot(index);
-				clearAssignments();
-				paintSolution(ROTA.solutions[index], true, () => {
-					index = (index + 1) % total;
-					later(cycle, 2600);
-				});
+				}
 			}
-		}
 
-		if (reduced) {
-			paintSolution(ROTA.solutions[0], false);
-			labelEl.innerHTML = solutionLabel(0);
-			setDot(0);
-		} else {
-			const observer = new IntersectionObserver(
-				(entries) => {
-					entries.forEach((entry) => {
-						if (entry.isIntersecting && !running) {
-							running = true;
-							cycle();
-						} else if (!entry.isIntersecting && running) {
-							clearTimers();
-							running = false;
-							index = 0;
-						}
-					});
-				},
-				{ threshold: 0.15 },
-			);
-			observer.observe(grid);
+			if (reduced) {
+				paintSolution(ROTA.solutions[0], false);
+				labelEl.innerHTML = solutionLabel(0);
+				setDot(0);
+			} else {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting && !running) {
+								running = true;
+								cycle();
+							} else if (!entry.isIntersecting && running) {
+								clearTimers();
+								running = false;
+								index = 0;
+								// back to the starting state, so the next entry replays the whole story
+								clearAssignments();
+								clearLoad();
+								labelEl!.textContent = labels.initial;
+								setDot(-1);
+							}
+						});
+					},
+					{ threshold: 0.15 },
+				);
+				observer.observe(grid);
+			}
 		}
 	}
 </script>
